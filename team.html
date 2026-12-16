@@ -6,7 +6,7 @@ main{max-width:790px;padding-top:clamp(20px,7vh,90px)}nav{max-width:980px}h1{tex
 </style></head><body>
 <header><nav><b><i>GMS</i>　팀 질문실</b><div><select id="team" aria-label="조 선택"><option value="1">1조</option><option value="2" selected>2조</option><option value="3">3조</option></select> <select id="round" aria-label="라운드 선택"><option value="1">R1 · 1분기</option><option value="2">R2 · 2분기</option><option value="3">R3 · 3분기</option><option value="4">R4 · 4분기</option></select></div></nav></header>
 <main><h1>무엇이 궁금하세요?</h1><section>
-<div id="log" aria-live="polite"></div>
+<div class="row"><small id="status" role="status"></small><button type="button" id="connect">AI 연결</button></div><div id="log" aria-live="polite"></div>
 <form id="ask"><textarea maxlength="600" rows="2" id="q" aria-label="질문" placeholder="예) 44시간 가동하면 한국 재고는?"></textarea><button class="go">묻기 ↑</button></form>
 <div id="chips"></div><div class="row"><small id="hint"></small><button id="clear" class="plain" hidden>대화 지우기</button></div>
 <details id="prefs"><summary>팀 자료 및 설정</summary><small id="source"></small><div id="tools"><button id="edit">계획 수정</button><button id="import">자료 불러오기</button><button id="share">팀 공유</button></div>
@@ -245,7 +245,7 @@ let log=$('log');log.replaceChildren();
 function add(title,body){let a=document.createElement('article'),b=document.createElement('b');if(title){b.textContent=title;a.append(b)}else a.className='user';a.append(body);if(title&&body.startsWith('이 질문은 아직')){let original=log.lastChild.textContent;for(let topic of ['이번 미션','국가별 재고','경쟁팀 대응','채용','현금','질문 이어 묻기']){let btn=document.createElement('button');btn.textContent=topic;btn.onclick=()=>topic==='질문 이어 묻기'?forward(original):ask(topic);a.append(' ',btn)}}log.append(a)}
 let list=state().log;$('clear').hidden=!list.length;$('chips').hidden=!!list.length;$('chips').style.display=list.length?'none':'flex';
 
-for(let [,q,a] of list){add('',q);add(teamLabel(),a)}log.scrollTop=log.scrollHeight;if(log.lastChild&&log.lastChild.offsetHeight>log.clientHeight)log.scrollTop+=log.lastChild.getBoundingClientRect().top-log.getBoundingClientRect().top}
+for(let [kind,q,a] of list){add('',q);add(teamLabel()+(kind==='ai'?' · AI':' · 기본'),a)}log.scrollTop=log.scrollHeight;if(log.lastChild&&log.lastChild.offsetHeight>log.clientHeight)log.scrollTop+=log.lastChild.getBoundingClientRect().top-log.getBoundingClientRect().top}
 function draw(){
 let {p,src}=state();$('source').textContent=src;$('badge').textContent=teamLabel();$('prefs').open=false;$('hint').textContent=has(p)?teamLabel()+' · 가이드·저장 계획 기반 자동 답변':'공통 가이드 모드 · 조별 계산은 팀 자료를 불러오세요.';
 
@@ -255,7 +255,44 @@ $('q').placeholder=has(p)?'예) 중국 판매가 10% 줄면?':'예) 2교대 증�
 let board=$('board');board.innerHTML='<p class="note">이 조의 수치는 비어 있습니다. 직접 입력하거나 팀 파일을 가져오세요.</p>';
 if(has(p)){let z=calc(p);board.innerHTML='<div class="metric"><small>예상 생산량 · '+p[4]+'% 가정</small><strong>'+num(z.m)+' 개</strong><div class="bar"><div style="width:'+Math.min(100,z.m/Math.max(1,z.total)*100)+'%"></div></div><small>발주 '+num(z.total)+' · 차이 '+num(z.m-z.total)+'</small></div><h3>시장별 기말 전망</h3><table><tr><th>시장<th>판매 목표<th>입고<th>잔여 / 부족'+ct.map((c,i)=>'<tr><td>'+c+[z.goal[i],z.a[i],z.bal[i]].map(v=>'<td style="color:'+(v<0?'#ab391e':'inherit')+'">'+num(v)).join('')).join('')+'</table><small>기말 재고 '+num(z.left)+'개 · 미충족 '+num(z.short)+'개</small><h3>생산 설정</h3><p>정규 '+p[0]+'라인 × '+p[1]+'시간 · 2교대 '+p[2]+'라인<br>생산 목표 '+nfmt(p[23])+' · 부품 구매 '+nfmt(p[15])+'</p><p class="note">'+(z.short?'음수는 해당 시장에서 부족한 물량입니다.':p[17]?'모델 교체로 기존 완제품을 제외했습니다.':'기초 재고는 기존 모델 유지 기준입니다.')+'</p>'}
 save()}
-function ask(q){if(!q.trim())return;let a=reply(q);state().log.push(['all',q,a,reply.context]);state().log=state().log.slice(-80);$('q').value='';chat();save()}
+const server=location.protocol==='https:'&&!location.hostname.endsWith('.github.io')||location.hostname==='localhost';
+let access='',waiting=false;
+function mode(){
+ $('connect').textContent=access?'AI 끄기':'AI 연결';
+ $('status').textContent=access?'AI 사용 중 · 관리자 과금':'기본 답변 · 기기 내 계산';
+}
+$('connect').onclick=()=>{
+ if(access){access='';mode();return}
+ if(!server)return modal('AI 서버가 필요합니다','GitHub Pages와 다운로드 파일은 기본 답변을 제공합니다. 관리자가 배포한 Vercel 주소의 /team.html 에서 AI를 연결하세요. 저장된 계획은 팀 공유 → JSON 파일 저장으로 옮길 수 있습니다.');
+ modal('팀 AI 연결','<p>질문할 때마다 이 조의 계획 수치·계산 결과와 최근 대화 최대 3건이 팀 서버를 통해 OpenAI에 전송됩니다. 관리자에게 사용료가 부과됩니다. 민감한 정보는 입력하지 마세요.</p><label>팀 접속 코드 <input type="password" id="pass" autocomplete="off" maxlength="160" placeholder="API 키 입력 금지"></label><p>코드는 이 탭의 메모리에만 유지됩니다. 첫 질문에서 인증합니다.</p><button id="enable" class="go">동의하고 AI 사용</button>');
+ $('enable').onclick=()=>{const value=$('pass').value.trim();if(!/^[!-~]{16,160}$/.test(value)||value.startsWith('sk-'))return toast('16자 이상 영문·숫자·기호로 된 팀 코드를 입력하세요.');access=value;$('pass').value='';$('modal').close();mode()};
+};
+mode();
+async function ask(q){
+ if(waiting||!q.trim())return;
+ if(!access)return localAsk(q);
+ if(/sk-[A-Za-z0-9_-]{12,}/.test(q))return toast('질문에서 API 키를 제거하세요.');
+ const s=state(),p=s.p,log=s.log;
+ const plan=names.flatMap((name,i)=>p[i]==null?[]:[name+' '+p[i]]).join(' / ');
+ const history=log.slice(-3).map(([,x,y])=>[x.slice(0,400),y.slice(0,460)]);
+ const context=JSON.stringify({team:teamLabel(),plan,estimate:brief(p),history,localReference:reply(q).slice(0,850)}).slice(0,6000);
+ waiting=true;$('status').textContent='AI가 답변을 작성하고 있습니다…';
+ const controls=[...document.querySelectorAll('button,select,textarea')].filter(el=>!el.disabled);
+ controls.forEach(el=>el.disabled=true);
+ try{
+ const res=await fetch('/api/ask',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({question:q,context}),signal:AbortSignal.timeout(30000)});
+ const data=await res.json();
+ if(!res.ok||!data.answer)throw new Error(data.error||'network');
+ if(s===state()&&s.log===log){s.log=[...log,['ai',q,data.answer,reply.context]].slice(-80);$('q').value='';chat();save()}
+ }catch(e){
+ const errors={auth:'팀 접속 코드를 확인하세요.',setup:'관리자가 서버 환경 변수를 등록한 뒤 재배포해야 합니다.',key:'관리자가 OpenAI 키를 확인해야 합니다.',quota:'OpenAI 사용 한도 또는 호출 속도를 확인하세요.',busy:'잠시 후 다시 시도하세요.',incomplete:'답변이 길어 중단됐습니다. 질문을 나눠 주세요.'};
+ if(['auth','setup','key'].includes(e.message))access='';
+ $('q').value=q;modal('AI 답변을 받지 못했습니다','<p>'+(errors[e.message]||'서버 주소와 네트워크를 확인하세요.')+'</p><button id="offline">이번 질문은 기본 답변으로 보기</button>');
+ $('offline').onclick=()=>{$('modal').close();localAsk(q)}
+ }finally{controls.forEach(el=>el.disabled=false);waiting=false;mode()}
+}
+
+function localAsk(q){if(!q.trim())return;let a=reply(q);state().log.push(['all',q,a,reply.context]);state().log=state().log.slice(-80);$('q').value='';chat();save()}
 $('ask').onsubmit=e=>{e.preventDefault();ask($('q').value)};$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask(e.target.value)}};
 $('team').onchange=$('round').onchange=draw;$('clear').onclick=()=>{state().log=[];chat();save()};
 function valid(p){return Array.isArray(p)&&p.length===names.length&&p.every((n,i)=>n===null||Number.isFinite(n)&&Math.abs(n)<=1e11&&(n>=0||[4,20].includes(i))&&(![...Array(16).keys(),17,23,24,25,26,32,33,34,35].includes(i)||i===4||Number.isInteger(n)))&&has(p)&&times.includes(p[1])&&times.includes(p[3])&&p[0]>=1&&p[0]<=8&&p[2]<=p[0]&&Math.abs(p[4])<=100&&[0,1].includes(p[17])&&(!ok(p,24,26)||p[26]<=p[24])}
@@ -276,7 +313,7 @@ $('team').value=t;$('round').value=r;replace(o.p,'팀에서 공유한 계획 · 
 function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pack())],{type:'application/json'}));a.download='GMS-'+id()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch{let e=document.createElement('textarea');e.value=t;($('modal').open?$('body'):document.body).append(e);e.select();let ok=document.execCommand('copy');e.remove();return ok}}
 function show(title,t,extra=''){modal(title,'<p>공유가 허용된 내용인지 확인하세요. 자동 전송되지 않습니다.</p><textarea id="preview" readonly rows="10"></textarea><div class="row"><button id="copy" class="go">복사</button>'+extra+'</div>');$('preview').value=t;$('copy').onclick=async()=>{if(await copy(t))$('copy').textContent='복사 완료';else $('preview').select()}}
-const site='https://polyphony-sang.github.io/GMS_guide/team.html';
+const site=server?location.origin+'/team.html':'https://polyphony-sang.github.io/GMS_guide/team.html';
 $('share').onclick=()=>{if(!has(state().p))return toast('먼저 계획을 입력하세요.');show('팀 공유 · '+teamLabel(),site+'#plan='+encode(pack()),'<button id="down">JSON 파일 저장</button>');$('body').insertAdjacentHTML('afterbegin','<p class="note">링크를 가진 누구나 현재 조·라운드의 입력 수치를 볼 수 있습니다. 대화는 제외됩니다. 수치는 주소의 # 뒤에 들어가며 암호화되지 않습니다. 내부 전달용으로만 사용하세요. 변경 후 다시 공유하세요.</p>');$('down').onclick=download};
 $('brief').onclick=()=>show('회의용 요약',teamLabel()+' · '+state().src+'\n'+brief(state().p));
 $('ai').onclick=()=>{let s=state(),last=s.log.at(-1),q=$('q').value.trim()||last?.[1]||'이번 계획의 가장 큰 위험과 대안을 검토해 줘.';
