@@ -3,12 +3,12 @@
 *{box-sizing:border-box}body{margin:0;font:15px/1.65 system-ui,"Malgun Gothic",sans-serif;color:#182e43;background:#eff3f6;word-break:keep-all}header{background:#10263e;color:white}nav,main{max-width:1140px;margin:auto;padding:17px 24px}.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav b{font-size:17px}nav i{color:#72e5c0;font-style:normal;letter-spacing:2px}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #d2dce4;border-radius:10px;background:white;padding:9px 12px;max-width:100%;min-width:0}button,summary,select{cursor:pointer}button{font-weight:650;font-size:14px}button:hover{border-color:#008774;background:#edf9f6;color:#056150}nav select{background:#233c57;border-color:#435870;font-weight:bold}h1,h2,h3,p{margin:0}h1{letter-spacing:-1px;font-size:26px}h2{font-size:18px}h3{font-size:15px;margin-top:14px}small,footer,label{color:#566c7d;font-size:13px}main>.row{margin:9px 0 17px}section,aside,dialog{border-radius:18px;border:1px solid #dde5eb;background:white;padding:22px;min-width:0}article{background:#f4f7fa;white-space:pre-line;padding:16px;border-radius:14px;overflow-wrap:anywhere;margin:10px 0}article b{display:block;color:#00685f;font-size:13px;margin-bottom:6px}.user{margin-left:auto;width:fit-content;max-width:94%;background:#173856;color:white;padding:9px 15px}#log{max-height:47vh;overflow:auto;min-height:190px;scrollbar-width:thin}#chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}#chips button{border-radius:18px;padding:6px 11px;color:#066f64;font-size:13px}#ask{display:flex;align-items:end;gap:10px;border:1px solid #adc1cf;border-radius:14px;padding:9px;margin-bottom:10px}#ask:focus-within{outline:2px solid #7ad6c6}textarea{resize:vertical;width:100%}#q{border:none;outline:none;flex:1;padding:6px;font-size:16px}#ask button{padding:11px 16px}.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr);gap:16px;align-items:start}aside{display:grid;gap:14px}.metric{border-radius:13px;padding:16px;background:#132f49;color:white}.metric small{color:#bbd3e2}.metric strong{display:block;font-size:28px;line-height:1.35;color:#8cf5d5}table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:7px 1px;border-bottom:1px solid #e2eaf0}th:first-child,td:first-child{text-align:left}th{color:#536d82;font-size:12px}.bar{height:6px;border-radius:6px;background:#33516a;margin:13px 0 6px}.bar div{height:100%;border-radius:6px;background:#7de7c7}details{margin-top:12px}summary{font-weight:bold;color:#05695e}footer{padding:18px 2px}dialog{width:min(95%,680px);color:inherit;max-height:92dvh}dialog::backdrop{background:#0f2439aa}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}label input,label select{display:block;width:100%;color:#122d41;font-size:16px;padding:7px}dialog p{margin:10px 0}dialog form>.row{position:sticky;bottom:0;background:white;padding:10px 0}.note{border-left:3px solid #dda44a;background:#fff7e8;padding:9px;font-size:13px}a{color:#006a60}#toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);color:white;background:#173856;border-radius:10px;padding:10px;z-index:5}#toast:empty{display:none}.plain{background:transparent;border:0;color:#50687b;padding:4px;font-size:13px}#help{white-space:pre-line}#tools{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:760px){main,nav,section,aside,dialog{padding:13px}.grid{grid-template-columns:1fr}nav select{padding:7px}h1{font-size:21px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.markets{grid-template-columns:repeat(3,minmax(0,1fr))}.fields input{padding:6px 3px}#log{max-height:43vh;min-height:125px}#tools button{font-size:12px;padding:7px}#chips button{font-size:12px}article{padding:12px}#ask button{padding:9px}#log{font-size:14px}}
 main{max-width:790px;padding-top:clamp(20px,7vh,90px)}nav{max-width:980px}h1{text-align:center;font-size:clamp(23px,4vw,33px);margin-bottom:18px}#log:empty{display:none}#log{min-height:0;max-height:49dvh}#ask{margin:12px 0 6px;border-radius:16px}#chips{justify-content:center}#chips:empty{display:none}#prefs{margin-top:20px;border-top:1px solid #e1e9ee;padding-top:14px}#prefs>summary{font-size:14px}#tools{margin:14px 0}aside{margin-top:14px;padding:12px}footer{text-align:center;font-size:12px}#clear[hidden]{display:none}.row small{font-size:12px}#source{display:block;margin-top:8px}#ai{font-size:12px}article{line-height:1.7}
-</style></head><body>
+#exList button{display:block;width:100%;white-space:normal;text-align:left;line-height:1.55;padding:12px;margin:6px 0}#exList h3{color:#087563;margin:20px 0 6px}#examples{color:#076555;background:#ecfaf6;border:0}#exampleBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}#exampleBar #chips{margin:0;flex-wrap:wrap;justify-content:center}</style></head><body>
 <header><nav><b><i>GMS</i>　팀 질문실</b><div><select id="team" aria-label="조 선택"><option value="1">1조</option><option value="2" selected>2조</option><option value="3">3조</option></select> <select id="round" aria-label="라운드 선택"><option value="1">R1 · 1분기</option><option value="2">R2 · 2분기</option><option value="3">R3 · 3분기</option><option value="4">R4 · 4분기</option></select></div></nav></header>
 <main><h1>무엇이 궁금하세요?</h1><section>
 <div class="row"><small id="status" role="status"></small><button type="button" id="library">교재 검색</button><button type="button" id="connect">AI 연결</button></div><div id="log" aria-live="polite"></div>
 <form id="ask"><textarea maxlength="600" rows="2" id="q" aria-label="질문" placeholder="예) 44시간 가동하면 한국 재고는?"></textarea><button class="go">묻기 ↑</button></form>
-<div id="chips"></div><div class="row"><small id="hint"></small><button id="clear" class="plain" hidden>대화 지우기</button></div>
+<div id="exampleBar"><div id="chips"></div><button id="examples" type="button">질문 예시 더 보기 ↗</button></div><div class="row"><small id="hint"></small><button id="clear" class="plain" hidden>대화 지우기</button></div>
 <details id="prefs"><summary>팀 자료 및 설정</summary><small id="source"></small><div id="tools"><button id="edit">계획 수정</button><button id="import">자료 불러오기</button><button id="share">팀 공유</button></div>
 <div class="row"><small>복잡한 질문은 복사 후 직접 붙여넣기</small><button id="ai">ChatGPT에 이어 묻기 ↗</button></div>
 <details><summary>회의 순서와 이번 미션</summary><p id="help"></p></details>
@@ -155,6 +155,10 @@ CFO:(r===1?'이번 분기 재무 수치는 기본값입니다. ':'')+'손익 추
 })[key]+(r>1?'\n팀 미션 · '+missions[r-1]:'');
 }
 if(/^(한국|미국|중국)?(판매|수요)(량)?(가|이)?[+-]?[\d.]+%/.test(q)&&/가격|판매가를|판매가격/.test(q))return '판매가격과 판매량 중 어느 쪽을 바꿀까요?';
+if(/영업이익.*긴급대출/.test(q))return '매출이 잡혀도 당기에는 60%만 현금으로 들어옵니다. 투자와 대출 상환이 겹치면 흑자여도 현금이 부족할 수 있습니다. 기초 현금에 당기 매출 60%와 전기 매출 40%, 기타 유입을 더하고 전체 지출을 빼세요. 기말 현금이 음수면 부족분을 긴급 대출합니다. · CFO 12쪽';
+if(/R&D.*보장/.test(q))return '출시는 보장되지 않습니다. 누적 투자와 증가율이 개발에 영향을 주며 한 분기에 최대 한 단계 상승합니다. 출시가 늦어져도 현금이 충분한지, 출시하면 구형 재고를 얼마나 청산해야 할지 함께 확인하세요. · CEO 11쪽';
+if(/최종제출전/.test(q))return '본 실습에서는 ① 국가별 수요와 미션 저장 ② 판매 목표와 재고·입고 대조 ③ 투자 반영 후 손익·제조원가와 현금 확인 ④ 의사결정 완료 확인 ⑤ CEO 결재와 최종 제출 순으로 점검하세요. 사전학습은 중간 저장까지만 합니다.';
+if(/4라운드마지막회의/.test(q))return '연간 목표와 실제 매출·순이익의 차이를 비교하고, 차이가 큰 국가의 판매량과 원가를 확인하세요. 기말 재고와 부채, 신제품·브랜드·품질을 함께 검토해 다음 해 개선안을 정리하세요.';
 if(/비전|핵심가치/.test(q))return '비전은 올해 말 이루려는 모습, 목표는 수치와 기한, 핵심 가치는 의사결정 기준입니다.\n예시 · 고객이 원하는 제품을 제때 공급하는 회사가 된다. 연말까지 재고를 팀이 정한 목표 이하로 낮추면서 연구개발 예산을 지킨다. 고객 신뢰와 협업을 우선한다.\nCEO와 재고 상한과 품절 허용 수준을 먼저 합의하세요.';
 if(/다음라운드.*(자료|필요|갱신)|업데이트|캡처|캡쳐|어떤자료/.test(q))return '자사 A3-1의 국가별 판매·기말 재고와 생산 실적, A3-4 부품 잔량, 재무 보고서의 현금과 매출을 준비하세요. 산업 보고서에서 경쟁사 점유율·가격·생산량도 비교하세요. 다음 라운드에서 직전 계획을 복사한 뒤 실제 값으로 바꾸세요.';
 if(/영업이익|순이익|마진|손익|수익성|이익률/.test(q))return (has(p)&&calc(p).rev!=null?'저장안의 예상 제품 매출은 '+money(calc(p).rev)+'입니다. ':'')+'영업이익은 매출에서 매출원가와 판매관리비를 뺀 값입니다. 영업이익률은 영업이익 ÷ 매출 × 100입니다. 순이익에는 이자와 세금 등도 반영합니다. 정확한 금액은 재무분석의 손익 추정표에서 확인하세요. 기초 재고가 있으면 당기 제조원가와 매출원가가 다를 수 있습니다.';
@@ -174,7 +178,8 @@ if(/시나리오/.test(q)&&!/결과|예상|예측|수요|가정|비교|변화|�
 if(/시나리오|결과예측|예상결과/.test(q))return has(p)?cases(p):'① 목표 달성 ② 수요 약세 ③ 중국 부진 ④ 수요 강세 ⑤ 생산 증가를 비교합니다. 팀 자료를 불러오면 각각의 판매·재고·부족 수량을 계산합니다.';
 if(/평가기준|순위|점수|가중치|평가항목/.test(q))return '경영 성과 50%, 지속 가능 경영 50%입니다. 누적 매출·순이익·이익률과 제품·품질·브랜드·생산능력·만족도·재고·부채 등을 봅니다. 미션 수행 여부와 정확도도 확인하세요. 회사 점수는 세 사업부의 합입니다. · OT 10·36쪽';
 if(/배당/.test(q))return '당기 순이익에서 0~100%를 배당할 수 있습니다. 순이익이 없으면 배당도 없습니다. 먼저 차입 상환과 투자 후 기말 현금을 확인하세요. · CFO 4쪽';
-if(/KPI|BSC/.test(q))return 'KPI는 목표 달성 여부를 측정하는 핵심성과지표입니다. 예를 들어 기말 재고와 영업이익률에 목표치를 붙이세요. BSC는 재무·고객·내부 프로세스·학습과 성장 관점에서 이 지표들을 연결합니다.';
+if(/BSC/.test(q))return '재무·고객·내부 프로세스·학습과 성장의 네 관점을 연결하세요. 예를 들어 직원 교육 → 생산성 개선 → 품절 감소 → 이익률 개선의 흐름을 세우고 단계마다 목표와 실적을 기록하세요.';
+if(/KPI/.test(q))return 'KPI는 목표 달성 여부를 측정하는 핵심성과지표입니다. 예를 들어 기말 재고와 영업이익률에 목표치를 붙이세요. BSC는 재무·고객·내부 프로세스·학습과 성장 관점에서 이 지표들을 연결합니다.';
 if(/신용등급|긴급대출/.test(q))return library.CFO12[1];if(/회사채|은행|차입|신용등급/.test(q))return faq[4][1];
 if(/유통매장|매장신설|매장수/.test(q))return '신설 매장은 이번 분기부터 영업하지만 신규 영업 직원은 다음 분기부터 투입됩니다. 매장당 판촉비를 유지하면 매장 증가만큼 총지출이 늘어납니다. · CMO 3쪽 / CHO 7쪽';
 if(/사전학습/.test(q))return faq[9][1];
@@ -321,6 +326,36 @@ function sources(keys){
  for(const k of keys){if(!library[k]&&!scans[k])continue;const b=document.createElement('button');b.textContent=k+' · '+(library[k]?.[1]||'원문 확인');b.style='white-space:normal;text-align:left;margin:4px 0';b.onclick=()=>viewPage(k);d.append(b)}
  $('log').lastChild.append(d)
 }
+
+function exampleGroups(){
+ const r=+$('round').value;
+ const start=[
+ '첫 라운드 시나리오를 설명해 줘.',
+ '2라운드 KPI는 어떻게 정해?',
+ '3라운드 BSC는 어떤 관점으로 작성해?',
+ '4라운드 마지막 회의에서 무엇을 점검해야 해?'][r-1];
+ const groups=[
+ ['회의 시작',[start,'이번 라운드 미션과 진행 순서를 알려줘.','평가 점수에 영향을 주는 항목은 뭐야?','우리 회사 비전과 핵심 가치를 예시로 설명해 줘.']],
+ ['계획 검토',['한국에 재고가 남고 중국은 완판이면 다음 발주를 어떻게 정해?','R&D를 늘리면 신제품 출시가 보장돼?','신제품으로 바꾸면 구형 재고는 어떻게 돼?','영업직원을 지금 채용하면 언제부터 일해?','영업이익이 흑자인데도 긴급대출이 생기는 이유는?','최종 제출 전에 어떤 순서로 확인해야 해?']],
+ ['결과 발표 후',['다음 라운드에 어떤 자료를 업데이트해야 해?','경쟁팀이 가격을 내리면 우리도 할인해야 해?','경쟁팀이 증설했는데 판매량이 정체됐다면?','경쟁팀이 신제품을 출시하면 무엇을 비교해?','우리 점유율이 하락했는데 완판이면 무엇부터 확인해?','시장 +8% 이전점유율 16.67% 점유율 15%일 때 우리 판매량 변화는?']]
+ ];
+ if(has(state().p))groups.splice(2,0,['저장한 계획으로 계산',['국가별 기말 재고는 얼마나 남아?','중국 수요가 10% 감소하면 재고는?','40시간과 48시간 생산량을 비교해 줘.','부품 구매량은 충분해?','결과 시나리오별 재고와 부족량을 비교해 줘.']]);
+ return groups
+}
+$('examples').onclick=()=>{
+ modal('이렇게 물어보세요','<p class="note" id="exHint"></p><div id="exList"></div>');
+ $('exHint').textContent=teamLabel()+' · 예시를 누르면 질문창에 들어갑니다. 숫자를 바꾼 뒤 묻기를 누르세요.'+(has(state().p)?'':' 팀 자료를 불러오면 계산 예시도 표시됩니다.');
+ for(const [label,items] of exampleGroups()){
+ const h=document.createElement('h3');h.textContent=label;$('exList').append(h);
+ for(const q of items){
+ const b=document.createElement('button');b.textContent=q;
+ b.onclick=()=>{const field=$('q');if(field.value.trim()&&field.value!==q&&!confirm('작성 중인 질문을 예시로 바꿀까요?'))return;
+ $('modal').close();field.value=q;field.focus();field.setSelectionRange(q.length,q.length);field.scrollIntoView({block:'center'})};
+ $('exList').append(b)
+ }
+ }
+ $('modal').scrollTop=0;
+};
 
 function chat(){
 let log=$('log');log.replaceChildren();
