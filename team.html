@@ -83,10 +83,49 @@ if(!has(p))return '현재 조와 라운드의 값이 비어 있습니다. 계획
 let z=calc(p);return '총발주 '+num(z.total)+'개 · 판매 목표 '+num(sum(z.goal))+'개\n한국 정규 '+p[0]+'라인 '+p[1]+'시간, 2교대 '+p[2]+'라인 '+p[3]+'시간. 기준 '+num(z.b)+'개에 '+p[4]+'% 가정 → '+num(z.m)+'개 생산\n'+markets(z)+'\n기말 재고 '+num(z.left)+'개 · 미충족 '+num(z.short)+'개'+(z.rev!=null?' · 예상 제품 매출 '+money(z.rev):'')+(p[17]?'\n모델 교체로 기존 재고 제외':'')+'\n'+(z.short?'부족 시장의 발주 비율과 가동시간을 함께 검토하세요.':z.m>z.total?'초과 '+num(z.m-z.total)+'개가 한국에 집중됩니다. 신제품 전환 시점을 확인하세요.':'목표 판매량은 충족합니다. 실제 수율 하락에 대비하세요.')}
 function risk(p){
 let z=calc(p);return brief(p)+'\n\n'+[0,5].map(d=>{let a=p.slice();a[4]=d;const v=calc(a);return '증감률 '+d+'% → 재고 '+num(v.left)+'개 / 부족 '+num(v.short)+'개'}).join('\n')+'\n전제 · 목표대로 수요 발생, 한국 단독 공급'}
+function cases(p){
+ const z=calc(p),trial=(name,change,action)=>{
+ let a=p.slice();change(a);let v=calc(a);
+ return name+' · 판매 '+num(sum(v.sale))+' / 재고 '+num(v.left)+' / 부족 '+num(v.short)+'\n'+action};
+ return ['가정별 판매 / 기말 재고 / 미충족 수요 (개)\n예상 생산 '+num(z.m)+'개 · 발주 비율 유지 · 확률 예측 아님',
+ trial('① 목표 수요',()=>{},'시장별 잔량 확인 후 다음 발주에서 차감하세요.'),
+ trial('② 전 시장 수요 −10%',a=>{for(let i of [7,10,13])a[i]=Math.round(.9*a[i])},'재고가 많은 시장부터 발주를 줄이고 신제품 전환 손실을 점검하세요.'),
+ trial('③ 중국 수요 −20%',a=>a[13]=Math.round(.8*a[13]),'중국 재고는 다른 국가로 옮길 수 없습니다. 가격·점유율과 발주를 재검토하세요.'),
+ trial('④ 전 시장 수요 +10%',a=>{for(let i of [7,10,13])a[i]=Math.round(1.1*a[i])},'재고와 부족이 동시에 있으면 증산보다 국가별 배분을 먼저 점검하세요.'),
+ trial('⑤ 생산 증감률 +5%',a=>a[4]=5,'초과 생산은 한국으로 갑니다. 기말 부품과 긴급 구매도 확인하세요.'),
+ '다음 질문 예시 · “결과 보고 대응” 또는 “다음 분기 신제품 전환”'].join('\n\n')}
+function nextPlan(p){
+ let z=calc(p),need=sum(z.sale),goal=sum(z.goal),n=z.left;
+ let m=goal-sum(z.goal.map((g,i)=>Math.min(g,Math.max(0,z.bal[i]))));
+ return '다음 분기도 판매 목표 동일 · 안전재고 0 · 현재 예상 잔량 기준\n기존 모델 유지 → 필요 입고 '+num(m)+'개\n신제품 즉시 전환 → 필요 입고 '+num(goal)+'개 · 구형 '+num(n)+'개 청산 매출 '+money(280000*n/E)+' (이익 아님)\n\n'+times.map(h=>{let b=base(p[0],h,p[2],p[3]);return h+'시간 표준 '+num(b)+'개 · 유지 시 '+num(b-m)+' / 교체 시 '+num(b-goal)}).join('\n')+'\n음수는 부족분입니다. 수율 0% 증감, 라인 수와 2교대 시간 고정. 다음 분기 실제 목표와 국가별 재고로 다시 계산하세요.'}
+
+function rivals(q){
+const g=q.match(/시장(?:판매량|규모|성장률|증감률)?([+-]?\d+(?:\.\d+)?)%/),s=q.replace(/이전점유율[0-9.]+%/,'').match(/점유율(\d+(?:\.\d+)?)%/),prev=q.match(/이전점유율(\d+(?:\.\d+)?)%/);
+const rules=[
+[/품절|재고0|완판|공급부족/,'기말 재고가 0이면 판매량이 수요의 하한입니다. 발주 대비 입고와 판매 가능량을 확인한 뒤 부족 시장의 발주 비중부터 조정하세요. 다른 시장에 재고가 남았다면 전사 증산이나 가격 인하는 보류하세요.'],
+[/가격|할인|가격전쟁/,'한 팀의 할인인지 다수가 내렸는지 같은 국가·같은 모델의 현지 가격으로 비교하세요. 재고가 남고 점유율이 떨어진 시장만 가격과 판촉을 비교하세요. 가격 인하 후 같은 이익에 필요한 판매량 = 기존 판매량 × 기존 단위 공헌이익 ÷ 인하 후 단위 공헌이익. 추가 물량을 공급할 수 없으면 인하를 보류하세요.'],
+[/신제품|모델|연구개발|R&D/,'경쟁 신모델이 실제로 점유율을 얻었는지 확인하세요. 우리 신모델 사용 가능 여부, 구형 재고 × (장부단가 − 28만 원), 새 모델 마진과 공급량을 비교하세요. 개발 투자와 판매 전환을 따로 결정합니다.'],
+[/증설|생산라인|해외공장|공급과잉/,'B3의 생산량·가동 라인·라인 조정을 판매량과 함께 보세요. 경쟁사 생산만 늘고 시장 판매가 정체되면 증설을 보류합니다. 수요가 늘고 우리도 완판했으며 기존 최대 공급이 부족할 때만 다음 분기 이후 증설을 검토하세요.'],
+[/광고|판촉|유통|매장/,'같은 모델·비슷한 가격에서 점유율을 얻은 팀과 매장 수, 광고·판촉 추정액을 비교하세요. 추정액은 실제 지출과 다릅니다. 재고가 있는 한 시장에서 한 항목만 바꾸고 추가 공헌이익이 비용을 넘는지 봅니다.'],
+[/점유율.*(하락|감소|떨어|뺏)|밀리|빼앗/,'완판이면 공급부터 점검합니다. 재고가 남았다면 점유율 상승 팀과 모델·가격·매장 순으로 비교하세요. 목표 미달 시장의 발주는 낮추고, 가격과 광고를 동시에 바꾸지 마세요.'],
+[/침체|위축|불황|시장.*감소/,'점유율까지 하락하지 않았다면 시장 위축부터 반영하세요. 국가별 이월 재고를 차감하고 가동시간을 조절합니다. 전 시장 일괄 할인은 보류하세요.']];
+let head='';
+if(g&&s&&prev){
+let growth=+g[1],a=+prev[1],b=+s[1];if(growth<=-100||a<=0||a>100||b>100)return '이전 점유율과 시장 증감률을 확인하세요.';
+let d=((1+growth/100)*b/a-1)*100;
+head='동일 국가 판매수량 기준 · 시장 '+growth+'%, 점유율 '+a+'% → '+b+'% ('+(b-a).toFixed(2)+'%p). 우리 판매 변화는 약 '+d.toFixed(1)+'%입니다.\n'+(b<a?'점유율 하락입니다. 먼저 완판 여부와 경쟁 우위 변화를 구분하세요.':'점유율은 유지 또는 상승했습니다. 시장 변화와 공급 여력을 먼저 확인하세요.')+'\n\n'}
+const hit=rules.find(([re])=>re.test(q.replace('경쟁사대응','')));
+if(hit)return head+hit[1]+'\n근거 · 산업 보고서와 자사 A3 비교용 판단 기준이며 실제 경쟁팀 행동은 별도 확인이 필요합니다.';
+return head+'R1 이후 판단 순서 · 국가별로 비교하세요.\n① 완판 + 점유율 하락 → 가격보다 입고량 확인\n② 시장 성장 + 우리 재고 증가 → 점유율 상승 팀의 모델·가격·유통 비교\n③ 시장 위축 + 점유율 유지 → 생산·발주 축소 검토\n④ 경쟁사 증설 + 판매 정체 → 증설 보류, 현금 확보\n⑤ 경쟁팀 신제품 성공 → 구형 청산 손실과 새 모델 공급량 비교\n\n예시 질문 · “경쟁사 가격 인하”, “경쟁팀 신제품”, “시장 +8% 이전점유율 16.67% 점유율 15%”\n시장 변화는 GDP가 아닌 같은 시장 전체 판매수량의 전기 대비 증감률입니다. 경쟁사 자료는 자동 연결되지 않습니다.'}
+
 function reply(text){
 let q=text.toUpperCase().replace(/[\s,]/g,''),p=state().p.slice(),k=ct.findIndex(c=>q.includes(c)),r=+$('round').value;
 if([...q.matchAll(/([123])조(?!업)/g)].some(x=>+x[1]!==+$('team').value))return '다른 조의 수치는 상단에서 해당 조를 선택해 확인하세요.';
+if(/경쟁|타사|다른팀|상대팀|시장상황|시장변화|점유율|가격전쟁|과잉공급|시장침체|산업동향/.test(q))return rivals(q);
+if(/결과보고대응|결과나오|대응책|대응전략|라운드후/.test(q))return '① A3-1 판매·재고를 국가별로 확인하세요. 재고 0이면 판매량이 수요보다 작을 수 있습니다. 산업 보고서에서 점유율도 확인하세요.\n② A3-4 부품 잔량과 긴급 구매, 생산 실적과 기준량 차이를 확인하세요.\n③ 구형 청산 손익과 신제품 공급 능력을 비교하세요.\n④ 매출 회수와 대출 상환, R&D를 반영한 기말 현금이 부족하면 투자 규모부터 재검토하세요.';
+if(/다음분기신제품|다음분기생산|다음라운드생산/.test(q)&&has(p))return nextPlan(p);
 let rr=q.match(/R([1-4])|([1-4])라운드/);if(rr&&+(rr[1]||rr[2])!==r)return '상단에서 해당 라운드를 선택해 주세요.';
+if(/시나리오|결과예측|예상결과/.test(q))return has(p)?cases(p):'① 목표 달성 ② 수요 약세 ③ 중국 부진 ④ 수요 강세 ⑤ 생산 증가를 비교합니다. 팀 자료를 불러오면 각각의 판매·재고·부족 수량을 계산합니다.';
 if(/평가기준|순위|점수|가중치|평가항목/.test(q))return '경영 성과 50%, 지속 가능 경영 50%입니다. 누적 매출·순이익·이익률과 제품·품질·브랜드·생산능력·만족도·재고·부채 등을 봅니다. 미션 수행 여부와 정확도도 확인하세요. 회사 점수는 세 사업부의 합입니다. · OT 10·36쪽';
 if(/배당/.test(q))return '당기 순이익에서 0~100%를 배당할 수 있습니다. 순이익이 없으면 배당도 없습니다. 먼저 차입 상환과 투자 후 기말 현금을 확인하세요. · CFO 4쪽';
 if(/KPI|BSC/.test(q))return 'KPI는 목표 달성 여부를 측정하는 핵심성과지표입니다. 예를 들어 기말 재고와 영업이익률에 목표치를 붙이세요. BSC는 재무·고객·내부 프로세스·학습과 성장 관점에서 이 지표들을 연결합니다.';
@@ -166,12 +205,12 @@ let log=$('log');log.replaceChildren();
 function add(title,body){let a=document.createElement('article'),b=document.createElement('b');if(title){b.textContent=title;a.append(b)}else a.className='user';a.append(body);log.append(a)}
 let list=state().log;$('clear').hidden=!list.length;$('chips').hidden=!!list.length;$('chips').style.display=list.length?'none':'flex';
 
-for(let [,q,a] of list){add('',q);add(teamLabel(),a)}log.scrollTop=log.scrollHeight}
+for(let [,q,a] of list){add('',q);add(teamLabel(),a)}log.scrollTop=log.scrollHeight;if(log.lastChild&&log.lastChild.offsetHeight>log.clientHeight)log.scrollTop+=log.lastChild.getBoundingClientRect().top-log.getBoundingClientRect().top}
 function draw(){
 let {p,src}=state();$('source').textContent=src;$('badge').textContent=teamLabel();$('prefs').open=false;$('hint').textContent=has(p)?teamLabel()+' · 저장한 계획으로 계산합니다.':'공통 가이드 모드 · 조별 계산은 팀 자료를 불러오세요.';
 
 $('help').textContent='① CEO와 모델 전환·판매 목표 합의\n② CMO 발주 → COO 생산 추정 및 국가별 입고량 확인\n③ CHO 인력과 CFO 손익·현금흐름 점검\n④ CEO 검토·반려 또는 본 실습 최종 제출\n\n'+missions[+$('round').value-1]+'\n사전학습은 미션과 결재를 제출하지 않습니다.';
-$('chips').replaceChildren(...(has(p)?['현재 계획 요약','국가별 재고는?','부품은 충분해?']:['이번 미션은?','신제품을 출시하면?','부품이 부족하면?']).map(t=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>ask(t);return b}));
+$('chips').replaceChildren(...(has(p)?['경쟁팀 대응','결과 시나리오','국가별 재고는?']:['경쟁팀 대응','이번 미션은?','부품이 부족하면?']).map(t=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>ask(t);return b}));
 $('q').placeholder=has(p)?'예) 중국 판매가 10% 줄면?':'예) 2교대 증설은 얼마나 걸려?';$('q').value='';chat();
 let board=$('board');board.innerHTML='<p class="note">이 조의 수치는 비어 있습니다. 직접 입력하거나 팀 파일을 가져오세요.</p>';
 if(has(p)){let z=calc(p);board.innerHTML='<div class="metric"><small>예상 생산량 · '+p[4]+'% 가정</small><strong>'+num(z.m)+' 개</strong><div class="bar"><div style="width:'+Math.min(100,z.m/Math.max(1,z.total)*100)+'%"></div></div><small>발주 '+num(z.total)+' · 차이 '+num(z.m-z.total)+'</small></div><h3>시장별 기말 전망</h3><table><tr><th>시장<th>판매 목표<th>입고<th>잔여 / 부족'+ct.map((c,i)=>'<tr><td>'+c+[z.goal[i],z.a[i],z.bal[i]].map(v=>'<td style="color:'+(v<0?'#ab391e':'inherit')+'">'+num(v)).join('')).join('')+'</table><small>기말 재고 '+num(z.left)+'개 · 미충족 '+num(z.short)+'개</small><h3>생산 설정</h3><p>정규 '+p[0]+'라인 × '+p[1]+'시간 · 2교대 '+p[2]+'라인<br>생산 목표 '+nfmt(p[23])+' · 부품 구매 '+nfmt(p[15])+'</p><p class="note">'+(z.short?'음수는 해당 시장에서 부족한 물량입니다.':p[17]?'모델 교체로 기존 완제품을 제외했습니다.':'기초 재고는 기존 모델 유지 기준입니다.')+'</p>'}
