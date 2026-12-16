@@ -8,7 +8,7 @@ main{max-width:790px;padding-top:clamp(20px,7vh,90px)}nav{max-width:980px}h1{tex
 <main><h1>무엇이 궁금하세요?</h1><section>
 <div class="row"><small id="status" role="status"></small><button type="button" id="library">교재 검색</button><button type="button" id="connect">AI 연결</button></div><div id="log" aria-live="polite"></div>
 <form id="ask"><textarea maxlength="600" rows="2" id="q" aria-label="질문" placeholder="예) 44시간 가동하면 한국 재고는?"></textarea><button class="go">묻기 ↑</button></form>
-<div id="exampleBar"><div id="chips"></div><button type="button" id="pasteText">붙여넣기</button><button id="examples" type="button">질문 예시 더 보기 ↗</button></div><div class="row"><small id="hint"></small><button id="clear" class="plain" hidden>대화 지우기</button></div>
+<div class="row" style="margin:8px 0"><small id="excelStatus"></small><button type="button" id="quickExcel" style="font-size:13px;color:#076555"></button></div><div id="exampleBar"><div id="chips"></div><button type="button" id="pasteText">붙여넣기</button><button id="examples" type="button">질문 예시 더 보기 ↗</button></div><div class="row"><small id="hint"></small><button id="clear" class="plain" hidden>대화 지우기</button></div>
 <details id="prefs"><summary>팀 자료 및 설정</summary><small id="source"></small><div id="tools"><button id="edit">계획 수정</button><button id="past">엑셀 분석</button><button id="import">자료 불러오기</button><button id="share">팀 공유</button></div>
 <div class="row"><small>복잡한 질문은 복사 후 직접 붙여넣기</small><button id="ai">ChatGPT에 이어 묻기 ↗</button></div>
 <details><summary>회의 순서와 이번 미션</summary><p id="help"></p></details>
@@ -101,7 +101,7 @@ function rdQuestion(q){return /연구|개발|R&D|신제품|신모델|모델.*(�
 function rdReport(q=''){
  const cost=valuesFor(16),model=valuesFor(83),sale=valuesFor(23);
  const facts='CEO 가이드 3·11번 · 투자 누계와 증가율이 개발에 영향을 주며 한 라운드 최대 한 단계입니다. 출시 보장액이나 고정 소요 기간은 공개되지 않았습니다.';
- if(!workbook())return facts+'\n팀 자료 및 설정 → 자료 불러오기에서 일반 XLSX 또는 전체 실적 JSON을 선택하세요. 판매·재고 전용 파일에는 개발 이력이 없습니다.';
+ if(!workbook())return facts+'\n\n현재 '+$('team').value+'조에는 '+(series().length?'판매·재고 파일만 연결되어 있습니다.':'전체 엑셀이 연결되지 않았습니다.')+' 질문 아래 ‘전체 엑셀 불러오기’에서 '+($('team').value==='2'?'GMS-all-2.json 또는 ':'')+'해당 조의 원본 XLSX를 선택하세요. 연결 후 ‘신제품 개발 이력 보기’를 누르면 과거 투자액과 판매 시점을 확인할 수 있습니다.';
  if(!cost.length||[...cost,...model,...sale].some(x=>!Number.isFinite(x))||model.some(x=>x<1)||sale.some(x=>x<1))return facts+'\n엑셀 2번 시트 16·83·23행의 해당 분기 데이터를 확인하세요. 누락된 값을 추정하지 않습니다.';
  let total=0,events=[],lastChange=null;
  cost.forEach((v,j)=>{
@@ -210,7 +210,7 @@ function excelEstimate(){
 function importSeries(rows,team,last,book){
  if(book&&(!Array.isArray(book)||book.length!==8||!book.every(x=>Array.isArray(x)&&typeof x[0]==='string'&&x[1]&&x[2]&&[x[1],x[2]].every(m=>Object.entries(m).every(([i,r])=>/^\d+$/.test(i)&&r&&typeof r==='object'&&Object.entries(r).every(([j,v])=>/^[1-9]\d{0,3}$/.test(j)&&(v===null||['string','number'].includes(typeof v))))))))throw Error();
  if(!validSeries(rows)||team!==$('team').value)throw Error();
- if(series().length&&!confirm(team+'조의 기존 엑셀 이력을 교체할까요? 계획과 대화는 유지합니다.'))return;
+ if(series().length&&(workbook()||!book)&&!confirm(team+'조의 기존 엑셀 이력을 교체할까요? 계획과 대화는 유지합니다.'))return;
  if(!book&&workbook()&&!confirm('판매 전용 파일입니다. 기존 전체 시트 이력을 지우고 바꿀까요?'))return;
  db['book'+team]=book;db['xls'+team]=rows;save();draw();
  modal(team+'조 · 엑셀 실적 '+rows.length+'분기','<div style="white-space:pre-wrap" id="excelResult"></div><p>계획과 대화는 그대로 유지했습니다.</p><button id="seeHistory">분기별 실적 보기</button>');
@@ -563,7 +563,10 @@ function add(title,body){let a=document.createElement('article'),b=document.crea
 let list=state().log;$('clear').hidden=!list.length;$('chips').hidden=!!list.length;$('chips').style.display=list.length?'none':'flex';
 
 for(let [kind,q,a,ctx,refs] of list){add('',q);add(teamLabel()+(kind==='ai'?' · AI':kind==='guide'?' · 교재':' · 기본'),a);sources(refs);chatActions(q,a)}log.scrollTop=log.scrollHeight;if(log.lastChild&&log.lastChild.offsetHeight>log.clientHeight)log.scrollTop+=log.lastChild.getBoundingClientRect().top-log.getBoundingClientRect().top}
+$('quickExcel').onclick=()=>workbook()?localAsk('신제품 개발 이력과 투자액을 비교해 줘.'):$('import').click();
 function draw(){
+$('excelStatus').textContent=$('team').value+'조 · '+(workbook()?'전체 엑셀 연결 · '+series().length+'분기':series().length?'판매·재고만 연결':'엑셀 미연결');
+$('quickExcel').textContent=workbook()?'신제품 개발 이력 보기':'전체 엑셀 불러오기';
 let {p,src}=state();$('source').textContent=src;$('badge').textContent=teamLabel();$('prefs').open=false;$('hint').textContent=has(p)?teamLabel()+' · 가이드·저장 계획 기반 자동 답변':'공통 가이드 모드 · 조별 계산은 팀 자료를 불러오세요.';
 
 $('help').textContent='① CEO와 모델 전환·판매 목표 합의\n② CMO 발주 → COO 생산 추정 및 국가별 입고량 확인\n③ CHO 인력과 CFO 손익·현금흐름 점검\n④ CEO 검토·반려 또는 본 실습 최종 제출\n\n'+missions[+$('round').value-1]+'\n사전학습은 미션과 결재를 제출하지 않습니다.';
