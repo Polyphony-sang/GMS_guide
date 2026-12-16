@@ -9,7 +9,7 @@ main{max-width:790px;padding-top:clamp(20px,7vh,90px)}nav{max-width:980px}h1{tex
 <div class="row"><small id="status" role="status"></small><button type="button" id="library">교재 검색</button><button type="button" id="connect">AI 연결</button></div><div id="log" aria-live="polite"></div>
 <form id="ask"><textarea maxlength="600" rows="2" id="q" aria-label="질문" placeholder="예) 44시간 가동하면 한국 재고는?"></textarea><button class="go">묻기 ↑</button></form>
 <div class="row" style="margin:8px 0"><small id="excelStatus"></small><button type="button" id="quickExcel" style="font-size:13px;color:#076555"></button></div><div id="exampleBar"><div id="chips"></div><button type="button" id="pasteText">붙여넣기</button><button id="examples" type="button">질문 예시 더 보기 ↗</button></div><div class="row"><small id="hint"></small><button id="clear" class="plain" hidden>대화 지우기</button></div>
-<details id="prefs"><summary>팀 자료 및 설정</summary><small id="source"></small><div id="tools"><button id="edit">계획 수정</button><button id="past">엑셀 분석</button><button id="import">자료 불러오기</button><button id="share">팀 공유</button></div>
+<details id="prefs"><summary>팀 자료 및 설정</summary><small id="source"></small><div id="tools"><button id="forgetRD" hidden>R&D 이력 삭제</button><button id="edit">계획 수정</button><button id="past">엑셀 분석</button><button id="import">자료 불러오기</button><button id="share">팀 공유</button></div>
 <div class="row"><small>복잡한 질문은 복사 후 직접 붙여넣기</small><button id="ai">ChatGPT에 이어 묻기 ↗</button></div>
 <details><summary>회의 순서와 이번 미션</summary><p id="help"></p></details>
 <details><summary>계산 범위와 자료 출처</summary><p>GMS OT 16–18·30·36–37쪽, 직책별 FAQ, 경영분석도구 1·2·4번 시트 기준입니다. 한국 공장 단독 공급만 계산합니다. 생산 증감률은 사용자가 정한 가정입니다. 부족 시 발주 비례로 나누고 소수 잔여가 큰 시장부터 한 개씩 더합니다. 초과분은 한국으로 보냅니다. 실제 배분의 반올림은 다를 수 있습니다. 질문 속 조건은 해당 답변에만 적용합니다. 조별 구분은 접근 권한을 제한하지 않습니다.</p></details>
@@ -98,10 +98,23 @@ function valuesFor(i,market=0){
  return Array.from({length:histCount()},(_,j)=>row[5+j*3+market]??null)
 }
 function rdQuestion(q){return /연구|개발|R&D|신제품|신모델|모델.*(상승|번호|등급)|출시/i.test(q)}
+function shortRD(){return !workbook()&&db['rd'+$('team').value]}
+function connectRD(code){
+ const m=code.match(/^RD([123])-((?:[0-9]{1,4}_){11}[0-9]{1,4})-([1-9]{12})-([1-9]{12})$/);
+ if(!m)return toast('연구개발 연결 코드를 확인하세요.');
+ const t=m[1],record=[m[2].split('_').map(v=>Number(v)*1e7),[...m[3]].map(Number),[...m[4]].map(Number)];
+ if(!db['book'+t]&&db['rd'+t]&&JSON.stringify(db['rd'+t])!==JSON.stringify(record)&&!confirm('이 조의 연구개발 이력을 변경할까요?'))return;
+ $('team').value=t;$('round').value='1';
+ if(!workbook())db['rd'+t]=record;
+ draw();save();
+ modal(teamLabel()+' · 신제품 개발 이력','<p id="rdNote"></p><div id="linkedRD" style="white-space:pre-wrap"></div><button id="finishRD" class="go">질문실로</button>');
+ $('rdNote').textContent=workbook()?'기존 전체 엑셀을 유지했습니다.':'연구개발비와 신제품·판매 모델 12분기를 연결했습니다. 기존 계획은 유지됩니다.';
+ $('linkedRD').textContent=rdReport();$('finishRD').onclick=()=>$('modal').close()
+}
 function rdReport(q=''){
- const cost=valuesFor(16),model=valuesFor(83),sale=valuesFor(23);
+ const [cost,model,sale]=shortRD()||[valuesFor(16),valuesFor(83),valuesFor(23)];
  const facts='CEO 가이드 3·11번 · 투자 누계와 증가율이 개발에 영향을 주며 한 라운드 최대 한 단계입니다. 출시 보장액이나 고정 소요 기간은 공개되지 않았습니다.';
- if(!workbook())return facts+'\n\n현재 '+$('team').value+'조에는 '+(series().length?'판매·재고 파일만 연결되어 있습니다.':'전체 엑셀이 연결되지 않았습니다.')+' 질문 아래 ‘전체 엑셀 불러오기’에서 '+($('team').value==='2'?'GMS-all-2.json 또는 ':'')+'해당 조의 원본 XLSX를 선택하세요. 연결 후 ‘신제품 개발 이력 보기’를 누르면 과거 투자액과 판매 시점을 확인할 수 있습니다.';
+ if(!workbook()&&!shortRD())return facts+'\n\n현재 '+$('team').value+'조에는 '+(series().length?'판매·재고 파일만 연결되어 있습니다.':'전체 엑셀이 연결되지 않았습니다.')+' 질문 아래 ‘전체 엑셀 불러오기’에서 '+($('team').value==='2'?'GMS-all-2.json 또는 ':'')+'해당 조의 원본 XLSX를 선택하세요. 연결 후 ‘신제품 개발 이력 보기’를 누르면 과거 투자액과 판매 시점을 확인할 수 있습니다.';
  if(!cost.length||[...cost,...model,...sale].some(x=>!Number.isFinite(x))||model.some(x=>x<1)||sale.some(x=>x<1))return facts+'\n엑셀 2번 시트 16·83·23행의 해당 분기 데이터를 확인하세요. 누락된 값을 추정하지 않습니다.';
  let total=0,events=[],lastChange=null;
  cost.forEach((v,j)=>{
@@ -114,7 +127,7 @@ function rdReport(q=''){
  let lines=[facts,'엑셀 2번 시트 · 연구개발비 16행 / 신제품 83행 / 판매 모델 23행',...events,
  quarter(cost.length-1)+'까지 '+cost.length+'분기 지출 합계 '+money(total/E)+'. 직전 신제품 '+model.at(-1)+' / 판매 '+sale.at(-1)+'.',
  '변경 간격은 개발 기간과 다릅니다. 착수일과 성공 기준은 알 수 없습니다. 관측 누계는 게임 내부의 개발 잔액이 아닙니다.'];
- if(histCount()===11+Number($('round').value)&&cost.at(-1)>0){
+ if(cost.length===11+Number($('round').value)&&cost.at(-1)>0){
  const prev=cost.at(-1)/E;
  const amounts=[...q.replace(/,/g,'').matchAll(/(\d+(?:\.\d+)?)\s*억/g)].map(m=>+m[1]).filter(Number.isFinite);
  const scenarios=amounts.length?amounts.slice(0,4):[prev,prev*1.2,prev*1.4];
@@ -179,6 +192,7 @@ function bookButtons(){
  $('allCells').onclick=openBook;$('rdStudy').onclick=()=>{$('rdView').textContent=$('rdView').textContent?'':rdReport()}
 }
 function workbookFacts(q){
+ if(shortRD())return {개발:rdReport(q),분기별_연구개발비원_신제품_판매모델:shortRD()};
  if(!workbook())return;
  const detail=metrics(q);
  const extra=[];
@@ -212,7 +226,7 @@ function importSeries(rows,team,last,book){
  if(!validSeries(rows)||team!==$('team').value)throw Error();
  if(series().length&&(workbook()||!book)&&!confirm(team+'조의 기존 엑셀 이력을 교체할까요? 계획과 대화는 유지합니다.'))return;
  if(!book&&workbook()&&!confirm('판매 전용 파일입니다. 기존 전체 시트 이력을 지우고 바꿀까요?'))return;
- db['book'+team]=book;db['xls'+team]=rows;save();draw();
+ if(book)delete db['rd'+team];db['book'+team]=book;db['xls'+team]=rows;save();draw();
  modal(team+'조 · 엑셀 실적 '+rows.length+'분기','<div style="white-space:pre-wrap" id="excelResult"></div><p>계획과 대화는 그대로 유지했습니다.</p><button id="seeHistory">분기별 실적 보기</button>');
  bookButtons();$('excelResult').textContent=excelEstimate();$('seeHistory').onclick=showHistory;
  if(last&&$('round').value==='1'){
@@ -563,10 +577,12 @@ function add(title,body){let a=document.createElement('article'),b=document.crea
 let list=state().log;$('clear').hidden=!list.length;$('chips').hidden=!!list.length;$('chips').style.display=list.length?'none':'flex';
 
 for(let [kind,q,a,ctx,refs] of list){add('',q);add(teamLabel()+(kind==='ai'?' · AI':kind==='guide'?' · 교재':' · 기본'),a);sources(refs);chatActions(q,a)}log.scrollTop=log.scrollHeight;if(log.lastChild&&log.lastChild.offsetHeight>log.clientHeight)log.scrollTop+=log.lastChild.getBoundingClientRect().top-log.getBoundingClientRect().top}
-$('quickExcel').onclick=()=>workbook()?localAsk('신제품 개발 이력과 투자액을 비교해 줘.'):$('import').click();
+$('quickExcel').onclick=()=>workbook()||shortRD()?localAsk('신제품 개발 이력과 투자액을 비교해 줘.'):$('import').click();
+$('forgetRD').onclick=()=>{if(confirm('연결 코드로 저장한 연구개발 이력을 지울까요? 기존 대화는 유지됩니다.')){delete db['rd'+$('team').value];draw();save()}};
 function draw(){
-$('excelStatus').textContent=$('team').value+'조 · '+(workbook()?'전체 엑셀 연결 · '+series().length+'분기':series().length?'판매·재고만 연결':'엑셀 미연결');
-$('quickExcel').textContent=workbook()?'신제품 개발 이력 보기':'전체 엑셀 불러오기';
+$('forgetRD').hidden=!shortRD();
+$('excelStatus').textContent=$('team').value+'조 · '+(workbook()?'전체 엑셀 연결 · '+series().length+'분기':shortRD()?'R&D 12분기 연결':series().length?'판매·재고만 연결':'엑셀 미연결');
+$('quickExcel').textContent=workbook()||shortRD()?'신제품 개발 이력 보기':'전체 엑셀 불러오기';
 let {p,src}=state();$('source').textContent=src;$('badge').textContent=teamLabel();$('prefs').open=false;$('hint').textContent=has(p)?teamLabel()+' · 가이드·저장 계획 기반 자동 답변':'공통 가이드 모드 · 조별 계산은 팀 자료를 불러오세요.';
 
 $('help').textContent='① CEO와 모델 전환·판매 목표 합의\n② CMO 발주 → COO 생산 추정 및 국가별 입고량 확인\n③ CHO 인력과 CFO 손익·현금흐름 점검\n④ CEO 검토·반려 또는 본 실습 최종 제출\n\n'+missions[+$('round').value-1]+'\n사전학습은 미션과 결재를 제출하지 않습니다.';
@@ -591,6 +607,7 @@ mode();
 async function ask(q){
  reply.context=q;
  if(waiting||!q.trim())return;
+ if(/^RD[123]-/.test(q.trim()))return connectRD(q.trim());
  if(!access||q==='신제품 개발 이력과 투자액을 비교해 줘.'||q==='엑셀 과거 실적으로 판매량을 예측해 줘.')return localAsk(q);
  if(!/[123]조/.test(q)&&openingQuestion(q)&&(+$('round').value===1||/첫|1라운드|R1|1분기|인수/i.test(q)))return localAsk(q);
  if(/sk-[A-Za-z0-9_-]{12,}/.test(q))return toast('질문에서 API 키를 제거하세요.');
@@ -690,5 +707,6 @@ $('file').onchange=async e=>{
 };
 
 draw();
+if(location.hash.startsWith('#RD')){let code=location.hash.slice(1);try{history.replaceState(null,'',location.pathname)}catch{}connectRD(code)}
 if(location.hash.startsWith('#plan=')){try{let o=JSON.parse(atob(location.hash.slice(6)));try{history.replaceState(null,'',location.pathname)}catch{}load(o)}catch{toast('링크를 확인하거나 팀 JSON을 불러오세요.')}}
 </script></body></html>
