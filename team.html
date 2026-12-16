@@ -9,7 +9,7 @@ main{max-width:790px;padding-top:clamp(20px,7vh,90px)}nav{max-width:980px}h1{tex
 <div class="row"><small id="status" role="status"></small><button type="button" id="library">교재 검색</button><button type="button" id="connect">AI 연결</button></div><div id="log" aria-live="polite"></div>
 <form id="ask"><textarea maxlength="600" rows="2" id="q" aria-label="질문" placeholder="예) 44시간 가동하면 한국 재고는?"></textarea><button class="go">묻기 ↑</button></form>
 <div id="exampleBar"><div id="chips"></div><button type="button" id="pasteText">붙여넣기</button><button id="examples" type="button">질문 예시 더 보기 ↗</button></div><div class="row"><small id="hint"></small><button id="clear" class="plain" hidden>대화 지우기</button></div>
-<details id="prefs"><summary>팀 자료 및 설정</summary><small id="source"></small><div id="tools"><button id="edit">계획 수정</button><button id="past">엑셀 예측</button><button id="import">자료 불러오기</button><button id="share">팀 공유</button></div>
+<details id="prefs"><summary>팀 자료 및 설정</summary><small id="source"></small><div id="tools"><button id="edit">계획 수정</button><button id="past">엑셀 분석</button><button id="import">자료 불러오기</button><button id="share">팀 공유</button></div>
 <div class="row"><small>복잡한 질문은 복사 후 직접 붙여넣기</small><button id="ai">ChatGPT에 이어 묻기 ↗</button></div>
 <details><summary>회의 순서와 이번 미션</summary><p id="help"></p></details>
 <details><summary>계산 범위와 자료 출처</summary><p>GMS OT 16–18·30·36–37쪽, 직책별 FAQ, 경영분석도구 1·2·4번 시트 기준입니다. 한국 공장 단독 공급만 계산합니다. 생산 증감률은 사용자가 정한 가정입니다. 부족 시 발주 비례로 나누고 소수 잔여가 큰 시장부터 한 개씩 더합니다. 초과분은 한국으로 보냅니다. 실제 배분의 반올림은 다를 수 있습니다. 질문 속 조건은 해당 답변에만 적용합니다. 조별 구분은 접근 권한을 제한하지 않습니다.</p></details>
@@ -47,8 +47,22 @@ let blob=new Blob([buf.slice(i,i+n)]),str=method===0?await blob.text():await new
 return new DOMParser().parseFromString(str,'application/xml')}
 let wb=await xml('xl/workbook.xml'),sheet=[...wb.querySelectorAll('sheet')].find(x=>x.getAttribute('name').replace(/\s/g,'')==='2.의사결정및경영성과');
 let rel=await xml('xl/_rels/workbook.xml.rels'),path=[...rel.querySelectorAll('Relationship')].find(x=>x.getAttribute('Id')===sheet.getAttribute('r:id')).getAttribute('Target');
-let doc=await xml(path.startsWith('/')?path.slice(1):'xl/'+path),ss=files.has('xl/sharedStrings.xml')?[...(await xml('xl/sharedStrings.xml')).querySelectorAll('si')].map(x=>x.textContent):[],cells={};
-for(let c of doc.querySelectorAll('c')){let t=c.getAttribute('t'),val=c.querySelector('v')?.textContent;cells[c.getAttribute('r')]=t==='s'?ss[val]:t==='inlineStr'?c.textContent:val?Number(val):null}
+let ss=files.has('xl/sharedStrings.xml')?[...(await xml('xl/sharedStrings.xml')).querySelectorAll('si')].map(x=>x.textContent):[],cells={},book=[];
+for(const sh of wb.querySelectorAll('sheet')){
+ const target=[...rel.querySelectorAll('Relationship')].find(x=>x.getAttribute('Id')===sh.getAttribute('r:id')).getAttribute('Target');
+ const doc=await xml(target.startsWith('/')?target.slice(1):'xl/'+target),rows={},formulas={};
+ for(const c of doc.querySelectorAll('c')){
+ const addr=c.getAttribute('r'),t=c.getAttribute('t'),v=c.querySelector('v')?.textContent,fx=c.querySelector('f');
+ if(!fx&&v==null&&t!=='inlineStr')continue;
+ const x=t==='s'?ss[v]:t==='inlineStr'?c.textContent:t==='str'||t==='e'?v:v?Number(v):null;
+ const [,letters,num]=addr.match(/^([A-Z]+)([0-9]+)$/),col=[...letters].reduce((a,l)=>26*a+l.charCodeAt(0)-64,0);
+ (rows[num]??={})[col]=x;
+ if(fx)(formulas[num]??={})[col]=fx.textContent||'공유 수식';
+ if(sh===sheet)cells[addr]=x
+ }
+ book.push([sh.getAttribute('name'),rows,formulas])
+}
+if(book[2]?.[0]!==sheet.getAttribute('name'))throw Error();
 function col(i){return (i>26?'A':'')+String.fromCharCode(65+(i-1)%26)}
 for(let i=0;i<15;i++){let c=5+i*3;if(i>=12&&!cells[col(c)+4])continue;
 if(String(cells[col(c)+4]).replace(/\s/g,'')!==(1+Math.floor(i/4))+'차년도'+(i%4+1)+'분기'||ct.some((country,j)=>String(cells[col(c+j)+5]).trim()!==country))throw Error()}
@@ -61,7 +75,7 @@ for(let i=12;i<15;i++){
  if(!row.every(Number.isFinite))throw Error();
  rows.push(row)
 }
-return [rows,past.at(-1)]}
+return [rows,past.at(-1),book]}
 const names=['정규 라인','작업시간','2교대 라인','2교대 시간','생산 증감률 (%)',...ct.flatMap(x=>['발주','기초 재고','판매 목표'].map(t=>x+' '+t)),'기초 부품','부품 구매량','부품 단가 (원)','모델 교체 (0/1)','R&D (억 원)','전기 매출 (억 원)','기초 현금 (억 원)','기타 유입 (억 원)','총 현금 지출 (억 원)','생산 목표','기존 영업 인원','신규 채용','해고','한국 가격 (원)','미국 가격 ($)','중국 가격 (¥)','원/달러','원/위안','직전 한국 판매','직전 미국 판매','직전 중국 판매','직전 생산량','직전 원가 (원/개)','직전 R&D (억 원)','전기 판매 모델','당기 판매 모델','한국 GDP 지수','미국 GDP 지수','중국 GDP 지수'];
 
 
@@ -76,6 +90,105 @@ let db={},timer;
 try{db=JSON.parse(localStorage.getItem(key))||{}}catch{}
 if(seed.length&&!db['2-1'])db['2-1']={p:seed,src:'화면 실적·발주 / 가정 40시간·+2%·부품 12.6만·전기 가격',log:[]};
 function validSeries(rows){return Array.isArray(rows)&&rows.length>=12&&rows.length<=15&&rows.every(row=>Array.isArray(row)&&row.length===6&&row.every(n=>Number.isInteger(n)&&n>=0&&n<1e9)&&sum(row.slice(0,3))>0)}
+function workbook(){return db['book'+$('team').value]}
+function histCount(){return Math.min(series().length,11+Number($('round').value))}
+function quarter(i){return (1+Math.floor(i/4))+'년 '+(i%4+1)+'Q'}
+function valuesFor(i,market=0){
+ const row=workbook()?.[2]?.[1]?.[i]||{};
+ return Array.from({length:histCount()},(_,j)=>row[5+j*3+market]??null)
+}
+function rdQuestion(q){return /연구|개발|R&D|신제품|신모델|모델.*(상승|번호|등급)|출시/i.test(q)}
+function rdReport(q=''){
+ const cost=valuesFor(16),model=valuesFor(83),sale=valuesFor(23);
+ const facts='CEO 가이드 3·11번 · 투자 누계와 증가율이 개발에 영향을 주며 한 라운드 최대 한 단계입니다. 출시 보장액이나 고정 소요 기간은 공개되지 않았습니다.';
+ if(!workbook())return facts+'\n팀 자료 및 설정 → 자료 불러오기에서 일반 XLSX 또는 전체 실적 JSON을 선택하세요. 판매·재고 전용 파일에는 개발 이력이 없습니다.';
+ if(!cost.length||[...cost,...model,...sale].some(x=>!Number.isFinite(x))||model.some(x=>x<1)||sale.some(x=>x<1))return facts+'\n엑셀 2번 시트 16·83·23행의 해당 분기 데이터를 확인하세요. 누락된 값을 추정하지 않습니다.';
+ let total=0,events=[],lastChange=null;
+ cost.forEach((v,j)=>{
+ total+=v;
+ if(j&&model[j]>model[j-1]){
+ const start=sale.findIndex((s,i)=>i>=j&&s===model[j]);
+ events.push(quarter(j)+' · 모델 '+model[j]+' · 당기 '+money(v/E)+' · 관측 누계 '+money(total/E)+(lastChange===null?'':' · 직전 변경 후 '+(j-lastChange)+'분기')+' · 판매 '+(start<0?'미확인':start===j?'같은 분기':quarter(start)));
+ lastChange=j;
+ }});
+ let lines=[facts,'엑셀 2번 시트 · 연구개발비 16행 / 신제품 83행 / 판매 모델 23행',...events,
+ quarter(cost.length-1)+'까지 '+cost.length+'분기 지출 합계 '+money(total/E)+'. 직전 신제품 '+model.at(-1)+' / 판매 '+sale.at(-1)+'.',
+ '변경 간격은 개발 기간과 다릅니다. 착수일과 성공 기준은 알 수 없습니다. 관측 누계는 게임 내부의 개발 잔액이 아닙니다.'];
+ if(histCount()===11+Number($('round').value)&&cost.at(-1)>0){
+ const prev=cost.at(-1)/E;
+ const amounts=[...q.replace(/,/g,'').matchAll(/(\d+(?:\.\d+)?)\s*억/g)].map(m=>+m[1]).filter(Number.isFinite);
+ const scenarios=amounts.length?amounts.slice(0,4):[prev,prev*1.2,prev*1.4];
+ lines.push('투자안 비교 · 전기 '+money(prev)+' 기준, 다른 지출 동일 가정');
+ for(const n of scenarios)lines.push(money(n)+' → '+(n>prev*2||n<=0?'전기 대비 허용 범위 확인':(n>prev?'+':'')+((n/prev-1)*100).toFixed(1)+'% · 단순 지출 누계 '+money(total/E+n)+' · 전기 대비 추가 지출 '+money(n-prev)));
+ }else lines.push('직전 라운드 실적을 추가해야 이번 투자안을 비교할 수 있습니다.');
+ lines.push('CMO 판매제품 모델 선택지에서 가용 번호를 확인하세요. 선택할 수 없는 모델은 이번 판매 계획에서 제외하세요.');
+ return lines.join('\n')
+}
+function metricRows(q){
+ const book=workbook();if(!book)return [];
+ const str=cleanTerm(q).replace(/개발비용/g,'개발비').replace(/순익/g,'순이익').replace(/영업익/g,'영업이익').replace(/현금잔액/g,'기말현금').replace(/매출(?!액|총)/g,'매출액');
+ const scores=[];
+ for(const [n,row] of Object.entries(book[2][1])){
+ if(![6,7,8,9,10].includes(+n)&&!(n>=16&&n<=63)&&!(n>=69&&n<=95))continue;
+ const label=String(row[4]||'').replace(/^[#\d. ]+/,'').trim(),t=cleanTerm(label.split('(')[0]);
+ if(!t)continue;
+ let score=str.includes(t)?20+t.length:0;
+ for(let j=0;j<t.length-1;j++)if(str.includes(t.slice(j,j+2)))score++;
+ if(rdQuestion(str)&&[16,23,83].includes(+n))score+=40;
+ if(score>0)scores.push([score,+n,label])
+ }
+ return scores.sort((a,b)=>b[0]-a[0])
+}
+function metrics(q){
+ const markets=ct.map((c,i)=>q.includes(c)?i:-1).filter(i=>i>=0);
+ return metricRows(q).slice(0,5).map(([,n,label])=>{
+ const countries=valuesFor(n,1).some(Number.isFinite);
+ const data=(countries?(markets.length?markets:[0,1,2]):[0]).map(i=>(countries?ct[i]+' ':'')+valuesFor(n,i).map(x=>typeof x==='number'?String(+x.toFixed(4)):'–').join(' / '));
+ return '2번 '+n+'행 '+label+'\n'+data.join('\n')
+ }).join('\n')
+}
+function sheetRows(q,index){
+ const book=workbook();if(!book)return [];
+ const term=cleanTerm(q);let hits=[];
+ book.forEach(([name,rows,formulas],s)=>{
+ if(index>=0&&index!==s)return;
+ for(const [n,row] of Object.entries(rows)){
+ const cells=Object.entries(row),txt=cells.map(([c,v])=>v).join(' ');
+ if(term&&!cleanTerm(txt).includes(term))continue;
+ hits.push({name,n,row,formulas:formulas[n]||{},s})
+ }
+ });return hits
+}
+function letter(c){return c>26?letter(Math.floor((c-1)/26))+String.fromCharCode(65+(c-1)%26):String.fromCharCode(64+Number(c))}
+function openBook(){
+ const book=workbook();if(!book)return $('import').click();
+ modal('엑셀 전체 검색','<p class="note">저장된 셀 값과 수식입니다. 분석 시트의 예시와 미래 칸의 0은 실적이 아닙니다. 재계산은 Excel에서 해 주세요.</p><select id="sheetPick" style="width:100%"><option value="-1">모든 시트</option></select><input style="width:100%" placeholder="예) 연구개발비, 제조원가, 복리후생비" id="sheetFind"><p id="nHits"></p><div id="sheetHits"></div>');
+ book.forEach(([name],i)=>$('sheetPick').add(new Option(name,i)));
+ function filter(){
+ const hits=sheetRows($('sheetFind').value,+$('sheetPick').value),box=$('sheetHits');box.replaceChildren();$('nHits').textContent=hits.length+'개 행 · 눌러서 셀 보기';
+ for(const {name,n,row,formulas} of hits){
+ let d=document.createElement('details'),title=document.createElement('summary');title.textContent=name+' · '+n+'행 — '+Object.values(row).join(' ').slice(0,50);d.append(title);box.append(d);
+ d.ontoggle=()=>{if(!d.open||d.childElementCount>1)return;const a=document.createElement('p');a.style='white-space:pre-wrap;overflow-wrap:anywhere';a.textContent=Object.entries(row).map(([c,v])=>letter(c)+n+'  '+(v??'값 없음')+(formulas[c]?'   ='+formulas[c]:'')).join('\n');d.append(a)}
+ }
+ }
+ $('sheetFind').oninput=filter;$('sheetPick').onchange=filter;filter()
+}
+function bookButtons(){
+ if(!workbook())return;
+ $('body').insertAdjacentHTML('afterbegin','<div class="row"><button id="rdStudy" class="go">신제품 개발 이력</button><button id="allCells">전체 시트 검색</button></div><p id="rdView" style="white-space:pre-wrap"></p>');
+ $('allCells').onclick=openBook;$('rdStudy').onclick=()=>{$('rdView').textContent=$('rdView').textContent?'':rdReport()}
+}
+function workbookFacts(q){
+ if(!workbook())return;
+ const detail=metrics(q);
+ const extra=[];
+ for(const token of q.split(/[^가-힣A-Za-z0-9]+/).map(t=>t.replace(/(에서는|에서|으로|이랑|은|는|을|를|이|가|와|과|의)$/,'')).filter(t=>t.length>=3).slice(0,4)){
+ const hit=sheetRows(token,-1).find(h=>h.s!==2&&h.s!==0);
+ if(hit)extra.push(hit.name+' '+hit.n+'행 '+Object.entries(hit.row).map(([c,v])=>letter(c)+':'+v).join(' ').slice(0,240))
+ }
+ return {실적:'2번 시트 1년1Q부터 '+quarter(histCount()-1)+'까지 순서대로. 국가별 금액은 현지통화. –는 미확인',개발:rdQuestion(q)?rdReport(q):undefined,지표:detail.slice(0,1850),참고용_실적아님:extra.slice(0,2)}
+}
+
 function series(){return db['xls'+$('team').value]||[]}
 function excelEstimate(){
  const r=+$('round').value,h=series().slice(0,11+r);
@@ -94,12 +207,14 @@ function excelEstimate(){
  lines.push('계절·GDP·가격·경쟁팀 변화는 미반영. 판매 실적 기반 비교값이며 확정 수요나 생산 지시가 아닙니다.');
  return lines.join('\n')
 }
-function importSeries(rows,team,last){
+function importSeries(rows,team,last,book){
+ if(book&&(!Array.isArray(book)||book.length!==8||!book.every(x=>Array.isArray(x)&&typeof x[0]==='string'&&x[1]&&x[2]&&[x[1],x[2]].every(m=>Object.entries(m).every(([i,r])=>/^\d+$/.test(i)&&r&&typeof r==='object'&&Object.entries(r).every(([j,v])=>/^[1-9]\d{0,3}$/.test(j)&&(v===null||['string','number'].includes(typeof v))))))))throw Error();
  if(!validSeries(rows)||team!==$('team').value)throw Error();
  if(series().length&&!confirm(team+'조의 기존 엑셀 이력을 교체할까요? 계획과 대화는 유지합니다.'))return;
- db['xls'+team]=rows;save();draw();
+ if(!book&&workbook()&&!confirm('판매 전용 파일입니다. 기존 전체 시트 이력을 지우고 바꿀까요?'))return;
+ db['book'+team]=book;db['xls'+team]=rows;save();draw();
  modal(team+'조 · 엑셀 실적 '+rows.length+'분기','<div style="white-space:pre-wrap" id="excelResult"></div><p>계획과 대화는 그대로 유지했습니다.</p><button id="seeHistory">분기별 실적 보기</button>');
- $('excelResult').textContent=excelEstimate();$('seeHistory').onclick=showHistory;
+ bookButtons();$('excelResult').textContent=excelEstimate();$('seeHistory').onclick=showHistory;
  if(last&&$('round').value==='1'){
  let b=document.createElement('button');b.textContent='직전 실적으로 R1 계획 초안 만들기';b.onclick=()=>{let a=last,p=blank();p.splice(0,14,a[1],a[2],a[3],a[4]||40,0,...[7,10,13].flatMap(i=>[a[i],a[i+2],a[i+1]]));p[17]=0;p.splice(32,5,a[8],a[11],a[14],a[5],a[6]);load({v:1,id:team+'-1',p})};$('body').append(b)
  }
@@ -107,9 +222,9 @@ function importSeries(rows,team,last){
 function showHistory(){
  if(!series().length)return $('import').click();
  modal(teamLabel()+' · 과거 실적','<div id="excelResult" style="white-space:pre-wrap"></div><h3>판매량 / 기말 재고 (개)</h3><div style="overflow:auto"><table><thead><tr><th>분기<th>한국<th>미국<th>중국</thead><tbody id="quarters"></tbody></table></div><p>출처 · 경영분석도구 2번 시트 76·78행</p><button id="removeHistory">이 조의 실적 삭제</button>');
- $('excelResult').textContent=excelEstimate();
+ bookButtons();$('excelResult').textContent=excelEstimate();
  series().forEach((row,i)=>{const tr=$('quarters').insertRow();tr.insertCell().textContent=(1+Math.floor(i/4))+'Y Q'+(i%4+1);ct.forEach((_,k)=>tr.insertCell().textContent=num(row[k])+' / '+num(row[k+3]))});
- $('removeHistory').onclick=()=>{if(confirm('엑셀 이력을 삭제할까요? 이전 답변은 대화에 남습니다.')){delete db['xls'+$('team').value];save();$('modal').close();draw()}}
+ $('removeHistory').onclick=()=>{if(confirm('엑셀 이력을 삭제할까요? 이전 답변은 대화에 남습니다.')){delete db['xls'+$('team').value];delete db['book'+$('team').value];save();$('modal').close();draw()}}
 }
 $('past').onclick=showHistory;
 
@@ -191,6 +306,9 @@ if(/결과보고대응|결과나오|대응책|대응전략|라운드후/.test(q)
 if(/다음분기신제품|다음분기생산|다음라운드생산/.test(q)&&has(p))return nextPlan(p);
 if((r===1||/첫|1라운드|R1|1분기|인수/.test(q))&&openingQuestion(q))return opening;
 let rr=q.match(/R([1-4])|([1-4])라운드/);if(rr&&+(rr[1]||rr[2])!==r)return '상단에서 해당 라운드를 선택해 주세요.';
+if(rdQuestion(q)&&/개발|출시|기간|투자|얼마|몇분기|몇라운드|과거|이력|언제|보장|나오/.test(q)&&!/현금|청산/.test(q))return rdReport(q);
+if(workbook()&&/과거|이력|추이|분기별|엑셀/.test(q)&&!/예측/.test(q)&&metricRows(q).length)return '1년 1Q부터 '+quarter(histCount()-1)+'까지 순서대로 · 원본 단위, –는 미확인\n'+metrics(q);
+if((/엑셀|EXCEL/.test(q)&&!/(판매|수요|예측|재고)/.test(q)))return workbook()?'팀 자료 및 설정 → 엑셀 분석 → 전체 시트 검색에서 항목명으로 찾을 수 있습니다. 예시 · 분기별 제조원가 추이, 신제품 개발 이력':'팀 자료 및 설정 → 자료 불러오기에서 전체 실적 JSON이나 일반 XLSX를 선택하세요.';
 if(/엑셀|EXCEL|과거.*예측|실적.*예측|판매량예측|판매예측/.test(q)&&!/경쟁|%/.test(q))return excelEstimate();
 
 const role=q.match(/CHO|CEO|CMO|COO|CFO|인사담당|인사팀|HR|재무담당|마케팅담당|생산담당|대표이사/)?.[0];
@@ -391,6 +509,7 @@ function exampleGroups(){
  ];
  if(has(state().p))groups.splice(2,0,['저장한 계획으로 계산',['국가별 기말 재고는 얼마나 남아?','중국 수요가 10% 감소하면 재고는?','40시간과 48시간 생산량을 비교해 줘.','부품 구매량은 충분해?','결과 시나리오별 재고와 부족량을 비교해 줘.']]);
  if(series().length)groups[0][1].push("엑셀 과거 실적으로 판매량을 예측해 줘.");
+ if(workbook())groups[0][1].push("신제품 개발 이력과 투자액을 비교해 줘.","분기별 영업이익과 기말현금 추이는?");
  return groups
 }
 $('examples').onclick=()=>{
@@ -462,22 +581,27 @@ function mode(){
 $('connect').onclick=()=>{
  if(access){access='';mode();return}
  if(!server)return modal('AI 서버가 필요합니다','GitHub Pages와 다운로드 파일은 기본 답변을 제공합니다. 관리자가 배포한 Vercel 주소의 /team.html 에서 AI를 연결하세요. 저장된 계획은 팀 공유 → JSON 파일 저장으로 옮길 수 있습니다.');
- modal('팀 AI 연결','<p>질문할 때마다 이 조의 계획 수치·엑셀 판매·재고 이력 및 예측 요약·계산 결과와 최근 대화 최대 3건, 관련 교재 요약과 별도로 동의한 인식문이 팀 서버를 통해 OpenAI에 전송됩니다. 관리자에게 사용료가 부과됩니다. 민감한 정보는 입력하지 마세요.</p><label>팀 접속 코드 <input type="password" id="pass" autocomplete="off" maxlength="160" placeholder="API 키 입력 금지"></label><p>코드는 이 탭의 메모리에만 유지됩니다. 첫 질문에서 인증합니다.</p><button id="enable" class="go">동의하고 AI 사용</button>');
+ modal('팀 AI 연결','<p>질문할 때마다 이 조의 계획 수치·엑셀 판매·재고 이력, 예측 요약과 질문 관련 행의 값·계산 결과와 최근 대화 최대 3건, 관련 교재 요약과 별도로 동의한 인식문이 팀 서버를 통해 OpenAI에 전송됩니다. 관리자에게 사용료가 부과됩니다. 민감한 정보는 입력하지 마세요.</p><label>팀 접속 코드 <input type="password" id="pass" autocomplete="off" maxlength="160" placeholder="API 키 입력 금지"></label><p>코드는 이 탭의 메모리에만 유지됩니다. 첫 질문에서 인증합니다.</p><button id="enable" class="go">동의하고 AI 사용</button>');
  $('enable').onclick=()=>{const value=$('pass').value.trim();if(!/^[!-~]{16,160}$/.test(value)||value.startsWith('sk-'))return toast('16자 이상 영문·숫자·기호로 된 팀 코드를 입력하세요.');access=value;$('pass').value='';$('modal').close();mode()};
 };
 mode();
 async function ask(q){
  reply.context=q;
  if(waiting||!q.trim())return;
- if(!access||q==='엑셀 과거 실적으로 판매량을 예측해 줘.')return localAsk(q);
+ if(!access||q==='신제품 개발 이력과 투자액을 비교해 줘.'||q==='엑셀 과거 실적으로 판매량을 예측해 줘.')return localAsk(q);
  if(!/[123]조/.test(q)&&openingQuestion(q)&&(+$('round').value===1||/첫|1라운드|R1|1분기|인수/i.test(q)))return localAsk(q);
  if(/sk-[A-Za-z0-9_-]{12,}/.test(q))return toast('질문에서 API 키를 제거하세요.');
  const s=state(),p=s.p,log=s.log;
- const refs=findPages(q,log.at(-1)?.[1]).slice(0,4);
+ const refs=rdQuestion(q)?[...new Set(['CEO11','CEO3','CMO3',...findPages(q)])].slice(0,4):findPages(q,log.at(-1)?.[1]).slice(0,4);
  const excerpts=shareText?refs.filter(k=>scans[k]?.[0]).slice(0,3).map(k=>[k,scans[k][0].slice(0,780)]):[];
  const plan=names.flatMap((name,i)=>p[i]==null?[]:[name+' '+p[i]]).join(' / ');
  const history=log.slice(-3).map(([,x,y])=>[x.slice(0,400),y.slice(0,460)]);
- const context=JSON.stringify({team:teamLabel(),plan,excel:series().length?{summary:excelEstimate(),columns:"1년 1분기부터 순서대로 한국 미국 중국 판매량, 한국 미국 중국 기말재고",rows:series().slice(0,11+Number($('round').value))}:undefined,estimate:has(p)?brief(p):undefined,history,localReference:has(p)&&!/(시나리오|설명|배경|가이드|미션)/.test(q)?reply(q).slice(0,850):undefined}).slice(0,6000);
+ const payload={team:teamLabel(),plan,workbook:workbookFacts(q),excel:series().length?{summary:excelEstimate(),columns:"1년 1분기부터 순서대로 한국 미국 중국 판매량, 한국 미국 중국 기말재고",rows:series().slice(0,11+Number($('round').value))}:undefined,estimate:has(p)?brief(p):undefined,history,localReference:has(p)&&!/(시나리오|설명|배경|가이드|미션)/.test(q)?reply(q).slice(0,850):undefined};
+ while(JSON.stringify(payload).length>6000&&history.length)history.shift();
+ if(JSON.stringify(payload).length>6000)delete payload.localReference;
+ if(JSON.stringify(payload).length>6000)delete payload.excel;
+ if(JSON.stringify(payload).length>6000)delete payload.estimate;
+ const context=JSON.stringify(payload);
  waiting=true;$('status').textContent='AI가 답변을 작성하고 있습니다…';
  const controls=[...document.querySelectorAll('button,select,textarea')].filter(el=>!el.disabled);
  controls.forEach(el=>el.disabled=true);
@@ -523,10 +647,10 @@ $('brief').onclick=()=>show('회의용 요약',teamLabel()+' · '+state().src+'\
 $('ai').onclick=()=>{let s=state(),last=s.log.at(-1),q=$('q').value.trim()||last?.[1]||'이번 계획의 가장 큰 위험과 대안을 검토해 줘.';
 forward(q)};function forward(q){let s=state();show('검토 후 복사해서 ChatGPT에 붙여넣기','GMS 경영 시뮬레이션 '+teamLabel()+'의 질문: '+q+'\n실적·목표·가정을 구분하고 결론, 수치 근거, 다른 직책과 협의할 내용을 한국어로 답해줘. 누락값은 추정하지 마.\n'+s.src+'\n'+brief(s.p)+'\n'+names.flatMap((n,i)=>s.p[i]==null?[]:[n+' '+s.p[i]]).join(' / ')+'\n가정: 한국 단독 생산. 기준 시간 40/44/48 정규 20000/20800/21600, 2교대 19000/19760/20520. 초과는 한국, 부족은 비례. 국가 간 재고 이동 불가. 구형은 28만원 청산. 부품 부족 시 1.5배. 매출 60% 당기 회수, 전기 40% 회수.','<a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT 열기 ↗</a>')};
 $('import').onclick=()=>{
-modal('자료 불러오기','<p>팀 JSON은 파일에 지정된 조와 라운드로 연결됩니다. 경영분석 XLSX는 현재 조의 과거 실적으로 저장합니다.</p><p class="note">일반 XLSX의 2번 시트에서 국가별 판매량과 재고를 읽습니다. 기존 계획을 유지하며 실적은 이 브라우저에만 저장됩니다. 팀 공유 링크에는 포함되지 않습니다.</p><input type="file" id="file" accept=".xlsx,.json"><p id="msg"></p>'+(+$('round').value>1?'<button id="prev">직전 라운드 계획을 복사해 수정</button><p>실적은 직접 입력하세요. 재고와 판매량에는 예상치가 들어갑니다.</p>':''));
+modal('자료 불러오기','<p>팀 JSON은 파일에 지정된 조와 라운드로 연결됩니다. 경영분석 XLSX는 현재 조의 과거 실적으로 저장합니다.</p><p class="note">일반 XLSX 8개 시트의 값·수식을 보관하고 2번 시트에서 실적을 분석합니다. 기존 계획을 유지하며 실적은 이 브라우저에만 저장됩니다. 팀 공유 링크에는 포함되지 않습니다.</p><input type="file" id="file" accept=".xlsx,.json"><p id="msg"></p>'+(+$('round').value>1?'<button id="prev">직전 라운드 계획을 복사해 수정</button><p>실적은 직접 입력하세요. 재고와 판매량에는 예상치가 들어갑니다.</p>':''));
 if($('prev'))$('prev').onclick=()=>{let prev=db[$('team').value+'-'+(+$('round').value-1)]?.p;if(!prev||!has(prev))return $('msg').textContent='직전 라운드 자료가 없습니다.';let p=prev.slice(),z=calc(p);ct.forEach((_,i)=>{p[6+3*i]=Math.max(0,z.bal[i]);p[32+i]=z.sale[i];p[40+i]=null});p[35]=z.m;p[37]=p[18];p[38]=p[39];p[17]=0;p[19]=z.rev;for(let i of [14,20,21,22,24,25,26,36])p[i]=null;if(confirm('이 라운드 계획과 대화를 대체할까요?')){replace(p,'전기 계획 기반 임시값 · 실제 결과로 수정 필수');edit()}};
 const team=$('team').value;
-$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(/\.json$/i.test(f.name)){const o=JSON.parse(await f.text());if(o.type==='gms-history'){if(o.team!==team)return $('msg').textContent='상단에서 파일과 같은 조를 선택하세요.';importSeries(o.rows,team)}else load(o)}else{const [rows,last]=await readExcel(f);importSeries(rows,team,last)}}catch{if($('msg'))$('msg').textContent='실적을 읽지 못했습니다. 보호되지 않은 원본 XLSX와 분기별 숫자 입력을 확인하세요.'}}};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(/\.json$/i.test(f.name)){const o=JSON.parse(await f.text());if(o.type==='gms-history'){if(o.team!==team)return $('msg').textContent='상단에서 파일과 같은 조를 선택하세요.';importSeries(o.rows,team,null,o.book)}else load(o)}else{const [rows,last,book]=await readExcel(f);importSeries(rows,team,last,book)}}catch{if($('msg'))$('msg').textContent='실적을 읽지 못했습니다. 보호되지 않은 원본 XLSX와 분기별 숫자 입력을 확인하세요.'}}};
 draw();
 if(location.hash.startsWith('#plan=')){try{let o=JSON.parse(atob(location.hash.slice(6)));try{history.replaceState(null,'',location.pathname)}catch{}load(o)}catch{toast('링크를 확인하거나 팀 JSON을 불러오세요.')}}
 </script></body></html>
