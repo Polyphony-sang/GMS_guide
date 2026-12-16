@@ -3,12 +3,12 @@
 *{box-sizing:border-box}body{margin:0;font:15px/1.65 system-ui,"Malgun Gothic",sans-serif;color:#182e43;background:#eff3f6;word-break:keep-all}header{background:#10263e;color:white}nav,main{max-width:1140px;margin:auto;padding:17px 24px}.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav b{font-size:17px}nav i{color:#72e5c0;font-style:normal;letter-spacing:2px}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #d2dce4;border-radius:10px;background:white;padding:9px 12px;max-width:100%;min-width:0}button,summary,select{cursor:pointer}button{font-weight:650;font-size:14px}button:hover{border-color:#008774;background:#edf9f6;color:#056150}nav select{background:#233c57;border-color:#435870;font-weight:bold}h1,h2,h3,p{margin:0}h1{letter-spacing:-1px;font-size:26px}h2{font-size:18px}h3{font-size:15px;margin-top:14px}small,footer,label{color:#566c7d;font-size:13px}main>.row{margin:9px 0 17px}section,aside,dialog{border-radius:18px;border:1px solid #dde5eb;background:white;padding:22px;min-width:0}article{background:#f4f7fa;white-space:pre-line;padding:16px;border-radius:14px;overflow-wrap:anywhere;margin:10px 0}article b{display:block;color:#00685f;font-size:13px;margin-bottom:6px}.user{margin-left:auto;width:fit-content;max-width:94%;background:#173856;color:white;padding:9px 15px}#log{max-height:47vh;overflow:auto;min-height:190px;scrollbar-width:thin}#chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}#chips button{border-radius:18px;padding:6px 11px;color:#066f64;font-size:13px}#ask{display:flex;align-items:end;gap:10px;border:1px solid #adc1cf;border-radius:14px;padding:9px;margin-bottom:10px}#ask:focus-within{outline:2px solid #7ad6c6}textarea{resize:vertical;width:100%}#q{border:none;outline:none;flex:1;padding:6px;font-size:16px}#ask button{padding:11px 16px}.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr);gap:16px;align-items:start}aside{display:grid;gap:14px}.metric{border-radius:13px;padding:16px;background:#132f49;color:white}.metric small{color:#bbd3e2}.metric strong{display:block;font-size:28px;line-height:1.35;color:#8cf5d5}table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:7px 1px;border-bottom:1px solid #e2eaf0}th:first-child,td:first-child{text-align:left}th{color:#536d82;font-size:12px}.bar{height:6px;border-radius:6px;background:#33516a;margin:13px 0 6px}.bar div{height:100%;border-radius:6px;background:#7de7c7}details{margin-top:12px}summary{font-weight:bold;color:#05695e}footer{padding:18px 2px}dialog{width:min(95%,680px);color:inherit;max-height:92dvh}dialog::backdrop{background:#0f2439aa}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}label input,label select{display:block;width:100%;color:#122d41;font-size:16px;padding:7px}dialog p{margin:10px 0}dialog form>.row{position:sticky;bottom:0;background:white;padding:10px 0}.note{border-left:3px solid #dda44a;background:#fff7e8;padding:9px;font-size:13px}a{color:#006a60}#toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);color:white;background:#173856;border-radius:10px;padding:10px;z-index:5}#toast:empty{display:none}.plain{background:transparent;border:0;color:#50687b;padding:4px;font-size:13px}#help{white-space:pre-line}#tools{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:760px){main,nav,section,aside,dialog{padding:13px}.grid{grid-template-columns:1fr}nav select{padding:7px}h1{font-size:21px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.markets{grid-template-columns:repeat(3,minmax(0,1fr))}.fields input{padding:6px 3px}#log{max-height:43vh;min-height:125px}#tools button{font-size:12px;padding:7px}#chips button{font-size:12px}article{padding:12px}#ask button{padding:9px}#log{font-size:14px}}
 main{max-width:790px;padding-top:clamp(20px,7vh,90px)}nav{max-width:980px}h1{text-align:center;font-size:clamp(23px,4vw,33px);margin-bottom:18px}#log:empty{display:none}#log{min-height:0;max-height:49dvh}#ask{margin:12px 0 6px;border-radius:16px}#chips{justify-content:center}#chips:empty{display:none}#prefs{margin-top:20px;border-top:1px solid #e1e9ee;padding-top:14px}#prefs>summary{font-size:14px}#tools{margin:14px 0}aside{margin-top:14px;padding:12px}footer{text-align:center;font-size:12px}#clear[hidden]{display:none}.row small{font-size:12px}#source{display:block;margin-top:8px}#ai{font-size:12px}article{line-height:1.7}
-#exList button{display:block;width:100%;white-space:normal;text-align:left;line-height:1.55;padding:12px;margin:6px 0}#exList h3{color:#087563;margin:20px 0 6px}#examples{color:#076555;background:#ecfaf6;border:0}#exampleBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}#exampleBar #chips{margin:0;flex-wrap:wrap;justify-content:center}</style></head><body>
+#exList button{display:block;width:100%;white-space:normal;text-align:left;line-height:1.55;padding:12px;margin:6px 0}#exList h3{color:#087563;margin:20px 0 6px}#examples{color:#076555;background:#ecfaf6;border:0}#exampleBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}#exampleBar #chips{margin:0;flex-wrap:wrap;justify-content:center}.chatActions{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px;padding-top:9px;border-top:1px solid #dbe4eb}.chatActions button,#pasteText{background:white;color:#145868;font-size:13px;line-height:1.4;padding:8px 10px;border:1px solid #cfdee4;border-radius:10px}.chatActions button:hover,#pasteText:hover{background:#e5faf5}</style></head><body>
 <header><nav><b><i>GMS</i>　팀 질문실</b><div><select id="team" aria-label="조 선택"><option value="1">1조</option><option value="2" selected>2조</option><option value="3">3조</option></select> <select id="round" aria-label="라운드 선택"><option value="1">R1 · 1분기</option><option value="2">R2 · 2분기</option><option value="3">R3 · 3분기</option><option value="4">R4 · 4분기</option></select></div></nav></header>
 <main><h1>무엇이 궁금하세요?</h1><section>
 <div class="row"><small id="status" role="status"></small><button type="button" id="library">교재 검색</button><button type="button" id="connect">AI 연결</button></div><div id="log" aria-live="polite"></div>
 <form id="ask"><textarea maxlength="600" rows="2" id="q" aria-label="질문" placeholder="예) 44시간 가동하면 한국 재고는?"></textarea><button class="go">묻기 ↑</button></form>
-<div id="exampleBar"><div id="chips"></div><button id="examples" type="button">질문 예시 더 보기 ↗</button></div><div class="row"><small id="hint"></small><button id="clear" class="plain" hidden>대화 지우기</button></div>
+<div id="exampleBar"><div id="chips"></div><button type="button" id="pasteText">붙여넣기</button><button id="examples" type="button">질문 예시 더 보기 ↗</button></div><div class="row"><small id="hint"></small><button id="clear" class="plain" hidden>대화 지우기</button></div>
 <details id="prefs"><summary>팀 자료 및 설정</summary><small id="source"></small><div id="tools"><button id="edit">계획 수정</button><button id="import">자료 불러오기</button><button id="share">팀 공유</button></div>
 <div class="row"><small>복잡한 질문은 복사 후 직접 붙여넣기</small><button id="ai">ChatGPT에 이어 묻기 ↗</button></div>
 <details><summary>회의 순서와 이번 미션</summary><p id="help"></p></details>
@@ -357,12 +357,42 @@ $('examples').onclick=()=>{
  $('modal').scrollTop=0;
 };
 
+async function copyChat(text,label){
+ if(await copy(text))return toast(label+' 복사 완료');
+ show('길게 눌러 직접 복사하세요',text);
+ $('preview').focus();$('preview').select()
+}
+function chatActions(q,a){
+ const box=document.createElement('div');box.className='chatActions';
+ const pair=teamLabel()+'\n\n질문\n'+q+'\n\n답변\n'+a;
+ for(const [label,value] of [['질문',q],['답변',a],['문답 함께',pair],['다시 쓰기',null]]){
+ const b=document.createElement('button');b.type='button';b.textContent=value===null?label:label+' 복사';
+ b.onclick=()=>{
+ if(value!==null)return copyChat(value,label);
+ const field=$('q');
+ if(field.value.trim()&&field.value!==q&&!confirm('작성 중인 내용을 이전 질문으로 바꿀까요?'))return;
+ field.value=q;field.focus();field.setSelectionRange(q.length,q.length);field.scrollIntoView({block:'center'})
+ };box.append(b)
+ }
+ $('log').lastChild.append(box)
+}
+$('pasteText').onclick=async()=>{
+ const field=$('q'),old=field.value,from=field.selectionStart,to=field.selectionEnd,team=id();
+ try{
+ const text=await navigator.clipboard.readText();
+ if(team!==id()||waiting||old!==field.value)return;
+ if(!text)return toast('복사한 텍스트가 없습니다.');
+ if(old.length+text.length-(to-from)>field.maxLength)return toast('질문은 600자까지 가능합니다. 필요한 부분만 복사하세요.');
+ field.setRangeText(text,from,to,'end');field.focus();field.dispatchEvent(new Event('input'))
+ }catch{field.focus();toast('입력창을 길게 눌러 붙여넣거나 Ctrl+V 또는 ⌘V를 사용하세요.')}
+};
+
 function chat(){
 let log=$('log');log.replaceChildren();
 function add(title,body){let a=document.createElement('article'),b=document.createElement('b');if(title){b.textContent=title;a.append(b)}else a.className='user';a.append(body);if(title&&body.startsWith('이 질문은 아직')){let original=log.lastChild.textContent;for(let topic of ['이번 미션','국가별 재고','경쟁팀 대응','채용','현금','질문 이어 묻기']){let btn=document.createElement('button');btn.textContent=topic;btn.onclick=()=>topic==='질문 이어 묻기'?forward(original):ask(topic);a.append(' ',btn)}}log.append(a)}
 let list=state().log;$('clear').hidden=!list.length;$('chips').hidden=!!list.length;$('chips').style.display=list.length?'none':'flex';
 
-for(let [kind,q,a,ctx,refs] of list){add('',q);add(teamLabel()+(kind==='ai'?' · AI':kind==='guide'?' · 교재':' · 기본'),a);sources(refs)}log.scrollTop=log.scrollHeight;if(log.lastChild&&log.lastChild.offsetHeight>log.clientHeight)log.scrollTop+=log.lastChild.getBoundingClientRect().top-log.getBoundingClientRect().top}
+for(let [kind,q,a,ctx,refs] of list){add('',q);add(teamLabel()+(kind==='ai'?' · AI':kind==='guide'?' · 교재':' · 기본'),a);sources(refs);chatActions(q,a)}log.scrollTop=log.scrollHeight;if(log.lastChild&&log.lastChild.offsetHeight>log.clientHeight)log.scrollTop+=log.lastChild.getBoundingClientRect().top-log.getBoundingClientRect().top}
 function draw(){
 let {p,src}=state();$('source').textContent=src;$('badge').textContent=teamLabel();$('prefs').open=false;$('hint').textContent=has(p)?teamLabel()+' · 가이드·저장 계획 기반 자동 답변':'공통 가이드 모드 · 조별 계산은 팀 자료를 불러오세요.';
 
@@ -434,7 +464,7 @@ if(o.v!==1||!/^([123])-([1234])$/.test(o.id)||!valid(o.p))throw Error();
 let [t,r]=o.id.split('-');if(JSON.stringify(db[o.id]?.p)===JSON.stringify(o.p)){$('team').value=t;$('round').value=r;$('modal').close();draw();return}if(db[o.id]&&has(db[o.id].p)&&!confirm(t+'조 R'+r+' 계획을 가져올까요? 이 조 해당 라운드의 기존 계획과 대화를 대체합니다.'))return;
 $('team').value=t;$('round').value=r;replace(o.p,'팀에서 공유한 계획 · 실적과 가정은 계획 수정에서 확인')}
 function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pack())],{type:'application/json'}));a.download='GMS-'+id()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
-async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch{let e=document.createElement('textarea');e.value=t;($('modal').open?$('body'):document.body).append(e);e.select();let ok=document.execCommand('copy');e.remove();return ok}}
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch{let e=document.createElement('textarea');e.value=t;($('modal').open?$('body'):document.body).append(e);try{e.select();return document.execCommand('copy')}catch{return false}finally{e.remove()}}}
 function show(title,t,extra=''){modal(title,'<p>공유가 허용된 내용인지 확인하세요. 자동 전송되지 않습니다.</p><textarea id="preview" readonly rows="10"></textarea><div class="row"><button id="copy" class="go">복사</button>'+extra+'</div>');$('preview').value=t;$('copy').onclick=async()=>{if(await copy(t))$('copy').textContent='복사 완료';else $('preview').select()}}
 const site=server?location.origin+'/team.html':'https://polyphony-sang.github.io/GMS_guide/team.html';
 $('share').onclick=()=>{if(!has(state().p))return toast('먼저 계획을 입력하세요.');show('팀 공유 · '+teamLabel(),site+'#plan='+encode(pack()),'<button id="down">JSON 파일 저장</button>');$('body').insertAdjacentHTML('afterbegin','<p class="note">링크를 가진 누구나 현재 조·라운드의 입력 수치를 볼 수 있습니다. 대화는 제외됩니다. 수치는 주소의 # 뒤에 들어가며 암호화되지 않습니다. 내부 전달용으로만 사용하세요. 변경 후 다시 공유하세요.</p>');$('down').onclick=download};
