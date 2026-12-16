@@ -6,7 +6,7 @@ main{max-width:790px;padding-top:clamp(20px,7vh,90px)}nav{max-width:980px}h1{tex
 </style></head><body>
 <header><nav><b><i>GMS</i>　팀 질문실</b><div><select id="team" aria-label="조 선택"><option value="1">1조</option><option value="2" selected>2조</option><option value="3">3조</option></select> <select id="round" aria-label="라운드 선택"><option value="1">R1 · 1분기</option><option value="2">R2 · 2분기</option><option value="3">R3 · 3분기</option><option value="4">R4 · 4분기</option></select></div></nav></header>
 <main><h1>무엇이 궁금하세요?</h1><section>
-<div class="row"><small id="status" role="status"></small><button type="button" id="connect">AI 연결</button></div><div id="log" aria-live="polite"></div>
+<div class="row"><small id="status" role="status"></small><button type="button" id="library">교재 검색</button><button type="button" id="connect">AI 연결</button></div><div id="log" aria-live="polite"></div>
 <form id="ask"><textarea maxlength="600" rows="2" id="q" aria-label="질문" placeholder="예) 44시간 가동하면 한국 재고는?"></textarea><button class="go">묻기 ↑</button></form>
 <div id="chips"></div><div class="row"><small id="hint"></small><button id="clear" class="plain" hidden>대화 지우기</button></div>
 <details id="prefs"><summary>팀 자료 및 설정</summary><small id="source"></small><div id="tools"><button id="edit">계획 수정</button><button id="import">자료 불러오기</button><button id="share">팀 공유</button></div>
@@ -175,7 +175,7 @@ if(/시나리오|결과예측|예상결과/.test(q))return has(p)?cases(p):'① 
 if(/평가기준|순위|점수|가중치|평가항목/.test(q))return '경영 성과 50%, 지속 가능 경영 50%입니다. 누적 매출·순이익·이익률과 제품·품질·브랜드·생산능력·만족도·재고·부채 등을 봅니다. 미션 수행 여부와 정확도도 확인하세요. 회사 점수는 세 사업부의 합입니다. · OT 10·36쪽';
 if(/배당/.test(q))return '당기 순이익에서 0~100%를 배당할 수 있습니다. 순이익이 없으면 배당도 없습니다. 먼저 차입 상환과 투자 후 기말 현금을 확인하세요. · CFO 4쪽';
 if(/KPI|BSC/.test(q))return 'KPI는 목표 달성 여부를 측정하는 핵심성과지표입니다. 예를 들어 기말 재고와 영업이익률에 목표치를 붙이세요. BSC는 재무·고객·내부 프로세스·학습과 성장 관점에서 이 지표들을 연결합니다.';
-if(/회사채|은행|차입|신용등급/.test(q))return faq[4][1];
+if(/신용등급|긴급대출/.test(q))return library.CFO12[1];if(/회사채|은행|차입|신용등급/.test(q))return faq[4][1];
 if(/유통매장|매장신설|매장수/.test(q))return '신설 매장은 이번 분기부터 영업하지만 신규 영업 직원은 다음 분기부터 투입됩니다. 매장당 판촉비를 유지하면 매장 증가만큼 총지출이 늘어납니다. · CMO 3쪽 / CHO 7쪽';
 if(/사전학습/.test(q))return faq[9][1];
 if(/미션|할게뭐|할일|해야할일|뭐해|무엇부터|결재|제출|역할|순서|준비|체크/.test(q))return $('help').textContent;
@@ -248,12 +248,86 @@ if(/필요|해야|적정|권장|얼마나주문|얼마나발주/.test(q))return 
 return '예상 생산량 '+num(m)+'개 · 발주 대비 '+num(Math.abs(m-total))+'개 '+(m>total?'초과':m<total?'부족':'차이')+'\n'+info+'\n기준 '+num(b)+'개 × '+num(100+d)+'% · 총발주 '+num(total)+'개\n\n'+ct.map((c,i)=>c+'  입고 '+num(z.a[i])+'개 → '+(balance[i]<0?'미충족 수요 ':'기말 재고 ')+num(Math.abs(balance[i]))+'개').join('\n')+'\n\n'+(m>total?'초과분은 한국에 입고됩니다.':m<total?'발주 비율대로 배분합니다.':'발주 전량을 공급합니다.')+' 기초 재고 + 입고 − 예상 판매 기준입니다. · COO 12쪽, CMO 5쪽'}
 function country(a){return ct.map((x,i)=>x+' '+num(a[i])).join(' + ')}
 function teamLabel(){return $('team').value+'조 · R'+$('round').value}
+const library={"교재11": ["첫 라운드 시나리오 인수 배경 시작 R1 회사", "삼성이 인수한 고급 소비내구재 기업의 신임 경영진이 4차년도 1분기부터 생존과 성장을 함께 책임진다."], "교재12": ["생존 성장 경영진 평가", "단기 실적과 중장기 경쟁력을 함께 관리한다."], "교재17": ["보고서 자사 산업 경제 경쟁사", "자사 실적을 산업 및 경제 동향과 비교해 의사결정의 근거를 찾는다."], "교재18": ["순서 진행 절차 역할", "경영회의와 미션 뒤 부서별 계획을 맞추고 재무 분석과 결재를 진행한다."], "교재19": ["결재 반려 수정", "계획을 수정하려면 반려와 부서별 재검토 절차를 확인한다."], "교재103": ["3라운드 재무 시나리오", "가정이 달라질 때 재무 성과가 어떻게 변하는지 비교한다."], "교재104": ["재무상태표 자본 부채 자산", "특정 시점에 보유한 자산과 부채·자본의 구성으로 회사 상태를 본다."], "교재120": ["4라운드 진행 전략", "성과와 경쟁 환경을 다시 검토하고 마지막 분기 계획을 정한다."], "교재135": ["종합 평가 점수 비중 순위", "경영 성과 창출, 지속 가능 경영 및 경영 미션 결과를 함께 검토한다."], "CEO3": ["CEO 결정 투자 인센티브 CSR", "연구개발비, 사회공헌 활동비, 임직원 인센티브를 결정한다."], "CEO5": ["반려 CEO 결재", "부서별 결정을 검토하고 조정이 필요하면 반려한다."], "CEO6": ["최종 제출 완료 마감", "본 실습은 결재 후 최종 제출까지 확인한다."], "CEO7": ["산업 총수요 수요 예측 미션", "시장 전체 수요와 자사 예상 판매량을 구분한다. 수요 예측 미션은 산업 전체 기준이다."], "CEO8": ["경영 목표 추진 전략 미션", "1라운드부터 분기 경영 목표와 달성 전략을 작성한다."], "CEO9": ["KPI 핵심성과지표 2라운드", "2라운드부터 핵심 지표와 예측치를 설정한다."], "CEO10": ["BSC 균형성과표 3라운드", "3라운드부터 재무·고객·내부 프로세스·학습과 성장 관점을 연결한다."], "CEO11": ["연구개발 R&D 신제품 출시 확률 신모델 등급", "누적 투자와 증가율이 신제품 개발에 영향을 준다. 한 라운드 최대 한 단계 상승하며 투자액만으로 성공을 확정할 수 없다. 산업 보고서의 투자액은 추정치다."], "CEO12": ["브랜드 등급 CSR 사회공헌 광고", "브랜드를 검토할 때 광고와 사회공헌을 함께 본다."], "CHO2": ["CHO 역할 인사 인력", "인적자원과 인력 관련 비용을 관리한다."], "CHO3": ["채용 해고 퇴직 영업직원 기본급 복리후생", "신규 영업 직원은 한 분기 교육 뒤 활동한다. 임금과 교육 기회는 이직에 영향을 준다."], "CHO4": ["인건비 교육비 교육훈련비 생산직 신설", "신설 정규·2교대 라인당 교육비 5억 원이 자동 반영된다. 기존 라인 교육비와 구분한다."], "CHO5": ["인원 인사 계획 입력 자연퇴직", "자연퇴직 예상 인원을 고려해 인력 계획을 세운다."], "CHO6": ["비전 목표 핵심 가치 CHO 미션", "기업의 중장기 비전, 경영 목표, 핵심 가치를 함께 정한다."], "CHO7": ["CHO 첫 라운드 할일 만족도 생산성 등급 채용 해고", "1라운드는 별도 인사 입력 없이 전사 등급과 인력 현황을 분석한다. 해고는 당기, 신규 채용은 다음 분기에 반영된다. 보상과 교육이 만족도·생산성에 영향을 준다."], "CMO3": ["마케팅 CMO 가격 할인 인상 매장 광고", "국가별 판매가격은 전기 대비 ±10% 범위다. 매장 수와 광고·판촉 계획을 조율한다."], "CMO4": ["예상 판매량 점유율 시장 수요", "국가별 산업 수요와 예상 점유율로 자사 판매량을 추정한다."], "CMO5": ["발주 입고 배분 초과 생산 부족 판매 목표", "생산이 모자라면 발주 비율로 공급하고 한국 공장의 초과분은 한국에 입고된다. 발주와 실제 입고를 구분한다."], "CMO6": ["재고 이동 수출 모델 교체 구형 청산 신제품", "국가 간 완제품 재고 이동은 불가하다. 세 시장은 같은 모델을 판매한다. 신모델 판매 시 구형 재고 전량을 개당 28만 원에 청산한다. 해외 공장은 현지 판매만 가능하다."], "CMO7": ["광고비 판매촉진비 판촉비 매장", "광고비는 국가별 총액이고 판촉비는 매장당 금액이다."], "COO2": ["COO 역할 생산 운영", "마케팅 발주를 검토하고 생산량과 원가, 생산 능력을 관리한다."], "COO3": ["정규 라인 조업 중지 폐쇄", "조업 중지 시 노무비 60%를 지급한다. 폐쇄 시 장부가 30% 회수와 퇴직금 등을 함께 고려한다."], "COO4": ["2교대 라인 작업 시간", "정규 라인과 2교대 가동 수 및 작업시간을 구분한다."], "COO5": ["설비 보전비 유지 관리비 품질개선비", "한국 설비보전비는 라인당 최소 3천만 원, 품질개선비는 공장당 최소 10억 원이다. 전기 대비 ±30% 제한도 확인한다."], "COO6": ["생산량 추정 도구 수율 생산성", "라인 수와 작업시간으로 표준량을 구하고 모델·계절·품질·직원 생산성·설비효율에 따른 변화를 반영한다."], "COO7": ["생산 계획 입력 판매가능량 재고", "영업본부 기초 재고에 실제 입고를 더해 판매 가능량을 구한다."], "COO8": ["증설 신설 2교대 정규 해외 공장 기간", "2교대 신설은 1분기, 정규 라인과 해외 공장 신설은 2분기가 걸린다."], "COO9": ["생산 능력 캐파 라인 수 제조원가", "한국 공장에 초기 정규 6라인이 있고 정규 최대 8라인이다."], "COO11": ["부품 구매 부족 긴급 구매 재고 품질", "부품 부족분은 정상가의 1.5배로 긴급 구매한다. 남은 부품은 다음 분기 신모델에도 사용 가능하다."], "COO12": ["작업시간 생산량 표준 노무비 감가상각", "한국 40·44·48시간 기준 라인당 정규 20,000·20,800·21,600개, 2교대 19,000·19,760·20,520개다. 공장과 라인은 각각 25분기와 20분기 정액 상각한다."], "CFO3": ["자금 조달 대출 주식 회사채", "조달 수단별 상환 시점과 이자 부담을 비교한다."], "CFO4": ["배당 예금 투자", "배당은 당기 순이익의 0~100% 범위에서 결정한다."], "CFO6": ["손익 추정 도구 순서", "부서별 결정을 반영하고 중간 저장한 후 손익을 추정한다."], "CFO7": ["재무 미션 손익 저장", "1라운드부터 손익 추정 결과를 저장해 재무 미션에 반영한다."], "CFO8": ["제조원가 추정 미션", "1라운드부터 손익 추정 뒤 제조원가를 검토한다."], "CFO9": ["수익성 분석", "2라운드부터 손익 추정 후 수익성 분석을 진행한다."], "CFO10": ["현금흐름 분석", "2라운드부터 현금흐름 분석을 진행한다."], "CFO11": ["시나리오 분석 최솟값 최댓값", "3라운드부터 성과지표 예측 범위를 두고 시나리오를 비교한다."], "CFO12": ["긴급 대출 차입 신용등급 현금 부족 매출 회수", "당기 매출 60%와 전기 매출 40%가 유입된다. 기말 현금이 음수면 부족분을 긴급 대출한다. 영업 적자 또는 현금 부족이면 신용 6등급, 두 가지가 겹치면 7등급이다."], "CFO13": ["은행 대출 회사채 만기 이자 상환", "은행 대출은 다음 분기 초, 회사채는 4분기 후 자동 상환된다. 경제 동향 보고서에서 이자율을 확인한다."], "교재30": ["경쟁 시장 수요 변화 요인", "각 팀은 동일 조건에서 출발한다. 시장 수요에는 추세, 계절, 경기 순환과 불규칙 요인이 작용한다. 시장마다 마케팅 반응이 다르다."], "교재31": ["생산 공장 초기 현황 판매 영업", "한국 공장의 정규 생산라인으로 세 시장에 공급한다."], "교재36": ["초기 현황 인수 재무 모델 점유율", "직전 매출 약 886억 원, 영업이익 51억 원, 순이익 41억 원, 현금 152억 원, 부채 0원이다. 모델은 4, 초기 점유율은 1/N이다."], "교재39": ["입고 발주 생산 공급", "생산량과 주문량이 일치할 때 각 시장이 발주량을 공급받는 예시다."], "교재46": ["첫 회의 경영 보고서", "경영 보고서를 분석해 회사의 현황과 자원을 파악한다."], "교재47": ["1라운드 경영 미션 비전 전략", "산업 수요를 추정하고 목표와 전략, 비전·핵심 가치를 정한다."], "교재53": ["1라운드 재무 분석", "손익과 제조원가를 추정하고 저장한다."], "교재54": ["영업이익 손익계산서", "매출에서 매출원가와 판매관리비를 빼 영업이익을 구한다."], "교재74": ["2라운드 회의", "갱신된 성과 보고서를 바탕으로 직전 계획과 실제 결과를 비교한다."], "교재82": ["2라운드 수익성 현금", "수익성과 현금흐름을 함께 분석한다."], "교재83": ["현금흐름표", "이익 외에 실제 현금 유입과 유출을 확인해 유동성을 점검한다."], "OT9": ["시나리오 신임 경영진", "신규 인수 기업의 단기 생존과 장기 성장을 책임진다."], "OT16": ["사전학습 결재", "사전학습은 중간 저장까지만 한다. 본 실습의 제출 절차와 구분한다."], "OT18": ["분담 미션 역할", "라운드별 미션 분담표를 확인한다. 실제 역할 표시가 다르면 현재 진행 화면을 우선한다."], "OT33": ["팀 편성 조 사업부", "한 회사에 사업부 세 조가 있고 조원마다 역할을 맡는다."], "OT36": ["점수 평가 기준 합산", "사업부 세 조의 성과를 합산해 회사의 종합 성과로 평가한다."], "OT10": ["경영 성과 평가 가중치 점수", "경영 성과와 지속 가능 경영의 비중은 각각 50%다. 매출·순이익·이익률과 제품·품질·브랜드·생산능력·만족도·재고·부채 등을 함께 관리한다."]};
+let scans={},shareText=false;
+const cleanTerm=s=>s.toUpperCase().replace(/알앤디|연구개발|RND/g,'R&D').replace(/뽑|고용/g,'채용').replace(/월급|급여/g,'기본급').replace(/할인|가격인하/g,'가격').replace(/새제품|새모델/g,'신제품').replace(/점수/g,'평가').replace(/[^A-Z0-9가-힣&]/g,'');
+function findPages(q,prior='',all=false){
+ const term=cleanTerm(q),before=cleanTerm(prior);
+ if(!term)return [];
+ const exact=term.match(/^(교재|CEO|CFO|CHO|COO|CMO|OT)(\d+)(쪽|페이지)?$/)?.slice(1).join('');
+ const words=[...new Set([...term].slice(1).map((_,i)=>term.slice(i,i+2)))];
+ const scored=[];
+ for(const k of new Set([...Object.keys(library),...Object.keys(scans)])){
+ const [tags,note]=library[k]||['',''],raw=scans[k]?.[0]||'';
+ const title=cleanTerm(tags),body=cleanTerm(note),ocr=cleanTerm(raw);
+ const tag=tags.split(' ').filter(Boolean).map(cleanTerm);
+ let score=exact===k?10000:0;
+ score+=tag.reduce((n,w)=>n+(w.length>1&&term.includes(w)?Math.min(8,w.length)*3:0),0);
+ for(const w of words)score+=title.includes(w)?3:body.includes(w)?1.2:ocr.includes(w)?.48:0;
+ if(term.length>=2&&ocr.includes(term))score+=5;
+ if(/^(CHO|CEO|CFO|COO|CMO)/.test(k)&&term.includes(k.slice(0,3)))score+=3;
+ if(before&&score>0)score+=tag.filter(w=>w.length>1&&before.includes(w)).length*1.5;
+ if(all&&score>0||score>=1.1||score>0&&term.length<=4)scored.push([k,score]);
+ }
+ scored.sort((a,b)=>b[1]-a[1]);
+ if(!all&&openingQuestion(q))return ['교재11','교재36','교재47','교재53'];
+ return scored.filter(([,v])=>all||v>=scored[0][1]*.32).map(x=>x[0]);
+}
+function pageStorage(value){
+ return new Promise((resolve,reject)=>{
+ const op=indexedDB.open('gms-library',1);op.onupgradeneeded=()=>op.result.createObjectStore('data');op.onerror=()=>reject();
+ op.onsuccess=()=>{const db=op.result,tx=db.transaction('data',value===undefined?'readonly':'readwrite'),s=tx.objectStore('data'),r=value===undefined?s.get('pages'):value===null?s.delete('pages'):s.put(value,'pages');
+ tx.oncomplete=()=>{db.close();resolve(r.result)};tx.onabort=()=>reject()};
+ });
+}
+function libraryLabel(){ $('library').textContent=Object.keys(scans).length?'교재 검색 · 238장':'교재 검색' }
+pageStorage().then(p=>{if(p){scans=p;libraryLabel()}}).catch(()=>{});
+function viewPage(k){
+ const note=library[k],scan=scans[k];
+ modal(k+' · 첨부 순번','<p id="abstract"></p><div id="picture"></div><button id="backSearch">교재 검색</button>');
+ $('abstract').textContent=note?.[1]||'원문을 확인하세요.';
+ $('backSearch').onclick=()=>browse(k);
+ if(!scan){$('picture').textContent='원문은 교재 검색에서 GMS-pages.json을 불러오면 표시됩니다.';return}
+ const img=document.createElement('img');img.alt=k;img.style='width:100%;cursor:zoom-in';img.src='data:image/webp;base64,'+scan[1];
+ const box=$('picture');box.style.overflow='auto';box.append(img);img.onclick=()=>img.style.width=img.style.width==='100%'?'200%':'100%';
+ const info=document.createElement('small');info.textContent='이미지를 누르면 확대됩니다. 자동 인식문은 표와 숫자에 오류가 있을 수 있습니다.';box.append(info);
+}
+function browse(q=''){
+ const n=Object.keys(scans).length;
+ modal('교재 검색','<input id="queryBook" aria-label="교재 검색어" placeholder="예) 신용등급, CHO 7" style="width:100%"><p class="note">요약 '+Object.keys(library).length+'개 · 원문 '+n+'장 · 번호는 첨부 이미지 순서입니다.</p><details '+(n?'':'open')+'><summary>원문 파일 관리</summary><p>교육 참여자용 GMS-pages.json을 불러오세요. 이 브라우저에 저장하며 팀 링크에 포함되지 않습니다.</p><input type="file" id="packFile" accept=".json" style="max-width:100%"><p id="packInfo"></p>'+(n?'<label><input type="checkbox" id="allowOCR"> AI에 검색된 인식문 최대 3개 전송 (이번 탭만)</label><p>이미지는 전송하지 않습니다. 공유 권한이 있는 경우에만 선택하세요.</p><button id="dropPages">이 기기에서 원문 삭제</button>':'')+'</details><div id="hits"></div>');
+ $('queryBook').value=q;
+ function refresh(){
+ const query=$('queryBook').value.trim(),hits=query?findPages(query,'',true):Object.keys(n?scans:library);
+ const list=$('hits');list.replaceChildren();
+ if(!hits.length)list.textContent='일치하는 항목이 없습니다. 다른 단어나 첨부 번호로 검색하세요.';
+ for(const k of hits){const b=document.createElement('button');b.style='display:block;text-align:left;width:100%;margin:6px 0;white-space:normal';b.textContent=k+' · '+(library[k]?.[0]||scans[k][0].slice(0,38)||'이미지');b.onclick=()=>viewPage(k);list.append(b)}
+ }
+ $('queryBook').oninput=refresh;refresh();
+ if(n){$('allowOCR').checked=shareText;$('allowOCR').onchange=e=>shareText=e.target.checked;
+ $('dropPages').onclick=async()=>{try{await pageStorage(null);scans={};shareText=false;libraryLabel();browse()}catch{toast('삭제 실패 · 사이트 저장 공간을 확인하세요.')}}}
+ $('packFile').onchange=async e=>{
+ try{
+ const f=e.target.files[0];if(!f||f.size>15e6)throw Error();
+ const {version,pages}=JSON.parse(await f.text());
+ if(version!=='gms-pages-1'||Object.keys(pages).length!==238||!Object.entries(pages).every(([k,v])=>/^(교재|OT|C[OHFME]O)\d{1,3}$/.test(k)&&Array.isArray(v)&&typeof v[0]==='string'&&typeof v[1]==='string'&&v[1].startsWith('UklGR')))throw Error();
+ await pageStorage(pages);scans=pages;shareText=false;libraryLabel();browse();toast('원문 238장을 불러왔습니다.')
+ }catch{if($('packInfo'))$('packInfo').textContent='파일 형식과 브라우저 저장 공간을 확인하세요.'}
+ };
+}
+$('library').onclick=()=>browse();
+function sources(keys){
+ if(!keys?.length)return;
+ const d=document.createElement('details'),summary=document.createElement('summary');summary.textContent='관련 교재 보기 · '+keys.join(' / ');d.append(summary);
+ for(const k of keys){if(!library[k]&&!scans[k])continue;const b=document.createElement('button');b.textContent=k+' · '+(library[k]?.[1]||'원문 확인');b.style='white-space:normal;text-align:left;margin:4px 0';b.onclick=()=>viewPage(k);d.append(b)}
+ $('log').lastChild.append(d)
+}
+
 function chat(){
 let log=$('log');log.replaceChildren();
 function add(title,body){let a=document.createElement('article'),b=document.createElement('b');if(title){b.textContent=title;a.append(b)}else a.className='user';a.append(body);if(title&&body.startsWith('이 질문은 아직')){let original=log.lastChild.textContent;for(let topic of ['이번 미션','국가별 재고','경쟁팀 대응','채용','현금','질문 이어 묻기']){let btn=document.createElement('button');btn.textContent=topic;btn.onclick=()=>topic==='질문 이어 묻기'?forward(original):ask(topic);a.append(' ',btn)}}log.append(a)}
 let list=state().log;$('clear').hidden=!list.length;$('chips').hidden=!!list.length;$('chips').style.display=list.length?'none':'flex';
 
-for(let [kind,q,a] of list){add('',q);add(teamLabel()+(kind==='ai'?' · AI':kind==='guide'?' · 교재':' · 기본'),a)}log.scrollTop=log.scrollHeight;if(log.lastChild&&log.lastChild.offsetHeight>log.clientHeight)log.scrollTop+=log.lastChild.getBoundingClientRect().top-log.getBoundingClientRect().top}
+for(let [kind,q,a,ctx,refs] of list){add('',q);add(teamLabel()+(kind==='ai'?' · AI':kind==='guide'?' · 교재':' · 기본'),a);sources(refs)}log.scrollTop=log.scrollHeight;if(log.lastChild&&log.lastChild.offsetHeight>log.clientHeight)log.scrollTop+=log.lastChild.getBoundingClientRect().top-log.getBoundingClientRect().top}
 function draw(){
 let {p,src}=state();$('source').textContent=src;$('badge').textContent=teamLabel();$('prefs').open=false;$('hint').textContent=has(p)?teamLabel()+' · 가이드·저장 계획 기반 자동 답변':'공통 가이드 모드 · 조별 계산은 팀 자료를 불러오세요.';
 
@@ -267,12 +341,12 @@ const server=location.protocol==='https:'&&!location.hostname.endsWith('.github.
 let access='',waiting=false;
 function mode(){
  $('connect').textContent=access?'AI 끄기':'AI 연결';
- $('status').textContent=access?'AI 사용 중 · 관리자 과금':'기본 답변 · 기기 내 계산';
+ $('status').textContent=access?'AI · 관리자 과금':'기본 답변';
 }
 $('connect').onclick=()=>{
  if(access){access='';mode();return}
  if(!server)return modal('AI 서버가 필요합니다','GitHub Pages와 다운로드 파일은 기본 답변을 제공합니다. 관리자가 배포한 Vercel 주소의 /team.html 에서 AI를 연결하세요. 저장된 계획은 팀 공유 → JSON 파일 저장으로 옮길 수 있습니다.');
- modal('팀 AI 연결','<p>질문할 때마다 이 조의 계획 수치·계산 결과와 최근 대화 최대 3건이 팀 서버를 통해 OpenAI에 전송됩니다. 관리자에게 사용료가 부과됩니다. 민감한 정보는 입력하지 마세요.</p><label>팀 접속 코드 <input type="password" id="pass" autocomplete="off" maxlength="160" placeholder="API 키 입력 금지"></label><p>코드는 이 탭의 메모리에만 유지됩니다. 첫 질문에서 인증합니다.</p><button id="enable" class="go">동의하고 AI 사용</button>');
+ modal('팀 AI 연결','<p>질문할 때마다 이 조의 계획 수치·계산 결과와 최근 대화 최대 3건, 관련 교재 요약과 별도로 동의한 인식문이 팀 서버를 통해 OpenAI에 전송됩니다. 관리자에게 사용료가 부과됩니다. 민감한 정보는 입력하지 마세요.</p><label>팀 접속 코드 <input type="password" id="pass" autocomplete="off" maxlength="160" placeholder="API 키 입력 금지"></label><p>코드는 이 탭의 메모리에만 유지됩니다. 첫 질문에서 인증합니다.</p><button id="enable" class="go">동의하고 AI 사용</button>');
  $('enable').onclick=()=>{const value=$('pass').value.trim();if(!/^[!-~]{16,160}$/.test(value)||value.startsWith('sk-'))return toast('16자 이상 영문·숫자·기호로 된 팀 코드를 입력하세요.');access=value;$('pass').value='';$('modal').close();mode()};
 };
 mode();
@@ -280,9 +354,11 @@ async function ask(q){
  reply.context=q;
  if(waiting||!q.trim())return;
  if(!access)return localAsk(q);
- if(openingQuestion(q)&&(+$('round').value===1||/첫|1라운드|R1|1분기|인수/i.test(q)))return localAsk(q);
+ if(!/[123]조/.test(q)&&openingQuestion(q)&&(+$('round').value===1||/첫|1라운드|R1|1분기|인수/i.test(q)))return localAsk(q);
  if(/sk-[A-Za-z0-9_-]{12,}/.test(q))return toast('질문에서 API 키를 제거하세요.');
  const s=state(),p=s.p,log=s.log;
+ const refs=findPages(q,log.at(-1)?.[1]).slice(0,4);
+ const excerpts=shareText?refs.filter(k=>scans[k]?.[0]).slice(0,3).map(k=>[k,scans[k][0].slice(0,780)]):[];
  const plan=names.flatMap((name,i)=>p[i]==null?[]:[name+' '+p[i]]).join(' / ');
  const history=log.slice(-3).map(([,x,y])=>[x.slice(0,400),y.slice(0,460)]);
  const context=JSON.stringify({team:teamLabel(),plan,estimate:has(p)?brief(p):undefined,history,localReference:has(p)&&!/(시나리오|설명|배경|가이드|미션)/.test(q)?reply(q).slice(0,850):undefined}).slice(0,6000);
@@ -290,10 +366,10 @@ async function ask(q){
  const controls=[...document.querySelectorAll('button,select,textarea')].filter(el=>!el.disabled);
  controls.forEach(el=>el.disabled=true);
  try{
- const res=await fetch('/api/ask',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({question:q,context}),signal:AbortSignal.timeout(30000)});
+ const res=await fetch('/api/ask',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({question:q,context,refs,excerpts}),signal:AbortSignal.timeout(30000)});
  const data=await res.json();
  if(!res.ok||!data.answer)throw new Error(data.error||'network');
- if(s===state()&&s.log===log){s.log=[...log,['ai',q,data.answer,reply.context]].slice(-80);$('q').value='';chat();save()}
+ if(s===state()&&s.log===log){s.log=[...log,['ai',q,data.answer,reply.context,refs]].slice(-80);$('q').value='';chat();save()}
  }catch(e){
  const errors={auth:'팀 접속 코드를 확인하세요.',setup:'관리자가 서버 환경 변수를 등록한 뒤 재배포해야 합니다.',key:'관리자가 OpenAI 키를 확인해야 합니다.',quota:'OpenAI 사용 한도 또는 호출 속도를 확인하세요.',busy:'잠시 후 다시 시도하세요.',incomplete:'답변이 길어 중단됐습니다. 질문을 나눠 주세요.'};
  if(['auth','setup','key'].includes(e.message))access='';
@@ -302,7 +378,9 @@ async function ask(q){
  }finally{controls.forEach(el=>el.disabled=false);waiting=false;mode()}
 }
 
-function localAsk(q){if(!q.trim())return;let a=reply(q);state().log.push([a===opening?'guide':'all',q,a,reply.context]);state().log=state().log.slice(-80);$('q').value='';chat();save()}
+function localAsk(q){if(!q.trim())return;let a=reply(q);const refs=a===opening?['교재11','교재36','교재47','교재53']:findPages(q,state().log.at(-1)?.[1]).slice(0,3);
+ if(a.startsWith('이 질문은 아직')&&refs.some(k=>library[k]))a='교재에서 찾은 관련 항목입니다.\n'+refs.filter(k=>library[k]).map(k=>k+' · '+library[k][1]).join('\n');
+ state().log.push([a===opening?'guide':'all',q,a,reply.context,refs]);state().log=state().log.slice(-80);$('q').value='';chat();save()}
 $('ask').onsubmit=e=>{e.preventDefault();ask($('q').value)};$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask(e.target.value)}};
 $('team').onchange=$('round').onchange=draw;$('clear').onclick=()=>{state().log=[];chat();save()};
 function valid(p){return Array.isArray(p)&&p.length===names.length&&p.every((n,i)=>n===null||Number.isFinite(n)&&Math.abs(n)<=1e11&&(n>=0||[4,20].includes(i))&&(![...Array(16).keys(),17,23,24,25,26,32,33,34,35].includes(i)||i===4||Number.isInteger(n)))&&has(p)&&times.includes(p[1])&&times.includes(p[3])&&p[0]>=1&&p[0]<=8&&p[2]<=p[0]&&Math.abs(p[4])<=100&&[0,1].includes(p[17])&&(!ok(p,24,26)||p[26]<=p[24])}
