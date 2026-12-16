@@ -118,6 +118,12 @@ const hit=rules.find(([re])=>re.test(q.replace('경쟁사대응','')));
 if(hit)return head+hit[1]+'\n근거 · 산업 보고서와 자사 A3 비교용 판단 기준이며 실제 경쟁팀 행동은 별도 확인이 필요합니다.';
 return head+'R1 이후 판단 순서 · 국가별로 비교하세요.\n① 완판 + 점유율 하락 → 가격보다 입고량 확인\n② 시장 성장 + 우리 재고 증가 → 점유율 상승 팀의 모델·가격·유통 비교\n③ 시장 위축 + 점유율 유지 → 생산·발주 축소 검토\n④ 경쟁사 증설 + 판매 정체 → 증설 보류, 현금 확보\n⑤ 경쟁팀 신제품 성공 → 구형 청산 손실과 새 모델 공급량 비교\n\n예시 질문 · “경쟁사 가격 인하”, “경쟁팀 신제품”, “시장 +8% 이전점유율 16.67% 점유율 15%”\n시장 변화는 GDP가 아닌 같은 시장 전체 판매수량의 전기 대비 증감률입니다. 경쟁사 자료는 자동 연결되지 않습니다.'}
 
+const opening="1라운드는 4차년도 1분기입니다. 삼성은 성장 산업에 진출하기 위해 고급 소비내구재를 생산·판매하는 기업을 인수했습니다. 여러분은 이 회사를 맡은 신임 경영진입니다. 첫 과제는 이번 분기 이익을 내면서 앞으로도 성장할 수 있도록 투자할 곳을 정하는 것입니다.\n\n인수 시점 · 직전 분기 한국 공장에서 136,080개를 생산해 한국·미국·중국에서 129,860개를 팔았습니다. 남은 완제품은 한국 18,149개, 미국 3,528개, 중국 0개입니다. 중국은 재고가 없어 실제 수요가 판매량보다 컸을 수도 있습니다.\n\n첫 회의 · 한국에 남은 물량을 얼마나 소진하고 중국에 얼마나 새로 공급할까요? 국가 간 재고 이동이 불가능하므로 시장별로 판매 목표와 발주량을 정해야 합니다.\n\n진행 순서 · 자사·산업·경제 보고서 확인 → 수요 예측과 연간 비전·목표 합의 → 마케팅·발주와 생산 계획 조율 → 연구개발 등 투자 결정과 손익·제조원가 검토 → 본 실습에서 CEO 결재·제출. 1라운드 인사·재무 입력은 기본값입니다.\n\n평가는 경영 성과 50%와 지속 가능 경영 50%입니다. 재고를 줄여 연구개발 여력을 확보하는 전략이라면, 판매 기회를 놓칠 시장부터 확인하세요.\n\n근거 · 가이드 11쪽, 인수 시점 자사 성과 보고서 A3-1, Round 1 진행 가이드라인";
+function openingQuestion(text){
+ const q=text.toUpperCase().replace(/[\s,.?!~]/g,'');
+ if(/결과|예상|예측|수요|생산량|경쟁|공급|가정|비교|변화|분석|%|부진|증가|감소|매출|전략|C[HOMFE]O|[234]라운드|R[234]|[234]분기|다음/.test(q))return false;
+ return /^(시나리오|시나리오설명|시나리오알려줘)$/.test(q)||(/첫|처음|시작|인수|1라운드|라운드1|1분기|R1|초기|GMS|기본|게임|경영시뮬레이션/.test(q)&&/시나리오|상황|배경|무슨게임|어떤회사|진행순서|진행방식|스토리|^(첫라운드|1라운드|R1|첫분기)(설명|소개|요약|정리|가뭐야|어떻게시작)/.test(q))
+}
 function reply(text){
 let q=text.normalize('NFKC').toUpperCase().replace(/[\s,?!。]/g,'').replace(/퍼센트|프로(?!젝트)/g,'%').replace(/알앤디|RND|R＆D/g,'R&D').replace(/경쟁업체|타팀|다른조|상대조/g,'경쟁팀').replace(/재곻|재고량/g,'재고').replace(/팔리|팔려|팔렸/g,'판매').replace(/인사부장|인사담당자/g,'CHO').replace(/뭐하면|뭘하면|머해|뭐함|머함|뭐하지|뭐할|뭐를해/g,'뭐해').replace(/이익율/g,'이익률');
 const {log,p}=state(),last=log.at(-1)?.[3]||log.at(-1)?.[1]||'',prior=last.toUpperCase().replace(/[\s,?!]/g,'');
@@ -135,6 +141,7 @@ if([...q.matchAll(/([123])조(?!업)/g)].some(x=>+x[1]!==+$('team').value))retur
 if(/경쟁|타사|다른팀|상대팀|시장상황|시장변화|점유율|가격전쟁|과잉공급|시장침체|산업동향/.test(q))return rivals(q);
 if(/결과보고대응|결과나오|대응책|대응전략|라운드후/.test(q))return '① A3-1 판매·재고를 국가별로 확인하세요. 재고 0이면 판매량이 수요보다 작을 수 있습니다. 산업 보고서에서 점유율도 확인하세요.\n② A3-4 부품 잔량과 긴급 구매, 생산 실적과 기준량 차이를 확인하세요.\n③ 구형 청산 손익과 신제품 공급 능력을 비교하세요.\n④ 매출 회수와 대출 상환, R&D를 반영한 기말 현금이 부족하면 투자 규모부터 재검토하세요.';
 if(/다음분기신제품|다음분기생산|다음라운드생산/.test(q)&&has(p))return nextPlan(p);
+if((r===1||/첫|1라운드|R1|1분기|인수/.test(q))&&openingQuestion(q))return opening;
 let rr=q.match(/R([1-4])|([1-4])라운드/);if(rr&&+(rr[1]||rr[2])!==r)return '상단에서 해당 라운드를 선택해 주세요.';
 const role=q.match(/CHO|CEO|CMO|COO|CFO|인사담당|인사팀|HR|재무담당|마케팅담당|생산담당|대표이사/)?.[0];
 if(role&&(q===role||/할게|할거|할일|해야|뭐하|뭐해|뭐야|뭐지|뭐부터|뭘|무엇|역할|업무|미션|준비|어떡|어케|어떻게해|순서|체크리스트|인데[?!.]*$/.test(q))&&!/교육비|채용|해고|복리|인센티브|몇개|몇시간|몇명|얼마|%|생산량|원가|환율/.test(q)){
@@ -163,6 +170,7 @@ q=q.replace(/덜|떨어|감축|내려|빠지/g,'감소');
 }
 if(!has(p)&&/예상매출|매출액|환율|생산계획|국가별재고|시뮬레이션|몇개|전략|요약/.test(q))return brief(p);
 if(/재고|발주|부품|생산|판매|수요/.test(q)&&/%/.test(q)&&!/판매|수요|생산증감|생산량|생산성|수율/.test(q))return '무엇을 조정할지 확인해 주세요. “수요 5% 감소” 또는 “생산량 5% 증가”를 계산할 수 있습니다. 발주·부품 수량은 계획 수정에서 직접 바꾸세요.';
+if(/시나리오/.test(q)&&!/결과|예상|예측|수요|가정|비교|변화|분석|%|부진|증가|감소/.test(q))return r===1?opening:missions[r-1];
 if(/시나리오|결과예측|예상결과/.test(q))return has(p)?cases(p):'① 목표 달성 ② 수요 약세 ③ 중국 부진 ④ 수요 강세 ⑤ 생산 증가를 비교합니다. 팀 자료를 불러오면 각각의 판매·재고·부족 수량을 계산합니다.';
 if(/평가기준|순위|점수|가중치|평가항목/.test(q))return '경영 성과 50%, 지속 가능 경영 50%입니다. 누적 매출·순이익·이익률과 제품·품질·브랜드·생산능력·만족도·재고·부채 등을 봅니다. 미션 수행 여부와 정확도도 확인하세요. 회사 점수는 세 사업부의 합입니다. · OT 10·36쪽';
 if(/배당/.test(q))return '당기 순이익에서 0~100%를 배당할 수 있습니다. 순이익이 없으면 배당도 없습니다. 먼저 차입 상환과 투자 후 기말 현금을 확인하세요. · CFO 4쪽';
@@ -245,12 +253,12 @@ let log=$('log');log.replaceChildren();
 function add(title,body){let a=document.createElement('article'),b=document.createElement('b');if(title){b.textContent=title;a.append(b)}else a.className='user';a.append(body);if(title&&body.startsWith('이 질문은 아직')){let original=log.lastChild.textContent;for(let topic of ['이번 미션','국가별 재고','경쟁팀 대응','채용','현금','질문 이어 묻기']){let btn=document.createElement('button');btn.textContent=topic;btn.onclick=()=>topic==='질문 이어 묻기'?forward(original):ask(topic);a.append(' ',btn)}}log.append(a)}
 let list=state().log;$('clear').hidden=!list.length;$('chips').hidden=!!list.length;$('chips').style.display=list.length?'none':'flex';
 
-for(let [kind,q,a] of list){add('',q);add(teamLabel()+(kind==='ai'?' · AI':' · 기본'),a)}log.scrollTop=log.scrollHeight;if(log.lastChild&&log.lastChild.offsetHeight>log.clientHeight)log.scrollTop+=log.lastChild.getBoundingClientRect().top-log.getBoundingClientRect().top}
+for(let [kind,q,a] of list){add('',q);add(teamLabel()+(kind==='ai'?' · AI':kind==='guide'?' · 교재':' · 기본'),a)}log.scrollTop=log.scrollHeight;if(log.lastChild&&log.lastChild.offsetHeight>log.clientHeight)log.scrollTop+=log.lastChild.getBoundingClientRect().top-log.getBoundingClientRect().top}
 function draw(){
 let {p,src}=state();$('source').textContent=src;$('badge').textContent=teamLabel();$('prefs').open=false;$('hint').textContent=has(p)?teamLabel()+' · 가이드·저장 계획 기반 자동 답변':'공통 가이드 모드 · 조별 계산은 팀 자료를 불러오세요.';
 
 $('help').textContent='① CEO와 모델 전환·판매 목표 합의\n② CMO 발주 → COO 생산 추정 및 국가별 입고량 확인\n③ CHO 인력과 CFO 손익·현금흐름 점검\n④ CEO 검토·반려 또는 본 실습 최종 제출\n\n'+missions[+$('round').value-1]+'\n사전학습은 미션과 결재를 제출하지 않습니다.';
-$('chips').replaceChildren(...(has(p)?['경쟁팀 대응','결과 시나리오','국가별 재고는?']:['경쟁팀 대응','이번 미션은?','부품이 부족하면?']).map(t=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>ask(t);return b}));
+$('chips').replaceChildren(...(has(p)?['경쟁팀 대응','결과 시나리오','국가별 재고는?']:[+$('round').value===1?'첫 라운드 시나리오':'이번 미션은?','경쟁팀 대응','부품이 부족하면?']).map(t=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>ask(t);return b}));
 $('q').placeholder=has(p)?'예) 중국 판매가 10% 줄면?':'예) 2교대 증설은 얼마나 걸려?';$('q').value='';chat();
 let board=$('board');board.innerHTML='<p class="note">이 조의 수치는 비어 있습니다. 직접 입력하거나 팀 파일을 가져오세요.</p>';
 if(has(p)){let z=calc(p);board.innerHTML='<div class="metric"><small>예상 생산량 · '+p[4]+'% 가정</small><strong>'+num(z.m)+' 개</strong><div class="bar"><div style="width:'+Math.min(100,z.m/Math.max(1,z.total)*100)+'%"></div></div><small>발주 '+num(z.total)+' · 차이 '+num(z.m-z.total)+'</small></div><h3>시장별 기말 전망</h3><table><tr><th>시장<th>판매 목표<th>입고<th>잔여 / 부족'+ct.map((c,i)=>'<tr><td>'+c+[z.goal[i],z.a[i],z.bal[i]].map(v=>'<td style="color:'+(v<0?'#ab391e':'inherit')+'">'+num(v)).join('')).join('')+'</table><small>기말 재고 '+num(z.left)+'개 · 미충족 '+num(z.short)+'개</small><h3>생산 설정</h3><p>정규 '+p[0]+'라인 × '+p[1]+'시간 · 2교대 '+p[2]+'라인<br>생산 목표 '+nfmt(p[23])+' · 부품 구매 '+nfmt(p[15])+'</p><p class="note">'+(z.short?'음수는 해당 시장에서 부족한 물량입니다.':p[17]?'모델 교체로 기존 완제품을 제외했습니다.':'기초 재고는 기존 모델 유지 기준입니다.')+'</p>'}
@@ -269,13 +277,15 @@ $('connect').onclick=()=>{
 };
 mode();
 async function ask(q){
+ reply.context=q;
  if(waiting||!q.trim())return;
  if(!access)return localAsk(q);
+ if(openingQuestion(q)&&(+$('round').value===1||/첫|1라운드|R1|1분기|인수/i.test(q)))return localAsk(q);
  if(/sk-[A-Za-z0-9_-]{12,}/.test(q))return toast('질문에서 API 키를 제거하세요.');
  const s=state(),p=s.p,log=s.log;
  const plan=names.flatMap((name,i)=>p[i]==null?[]:[name+' '+p[i]]).join(' / ');
  const history=log.slice(-3).map(([,x,y])=>[x.slice(0,400),y.slice(0,460)]);
- const context=JSON.stringify({team:teamLabel(),plan,estimate:brief(p),history,localReference:reply(q).slice(0,850)}).slice(0,6000);
+ const context=JSON.stringify({team:teamLabel(),plan,estimate:has(p)?brief(p):undefined,history,localReference:has(p)&&!/(시나리오|설명|배경|가이드|미션)/.test(q)?reply(q).slice(0,850):undefined}).slice(0,6000);
  waiting=true;$('status').textContent='AI가 답변을 작성하고 있습니다…';
  const controls=[...document.querySelectorAll('button,select,textarea')].filter(el=>!el.disabled);
  controls.forEach(el=>el.disabled=true);
@@ -292,7 +302,7 @@ async function ask(q){
  }finally{controls.forEach(el=>el.disabled=false);waiting=false;mode()}
 }
 
-function localAsk(q){if(!q.trim())return;let a=reply(q);state().log.push(['all',q,a,reply.context]);state().log=state().log.slice(-80);$('q').value='';chat();save()}
+function localAsk(q){if(!q.trim())return;let a=reply(q);state().log.push([a===opening?'guide':'all',q,a,reply.context]);state().log=state().log.slice(-80);$('q').value='';chat();save()}
 $('ask').onsubmit=e=>{e.preventDefault();ask($('q').value)};$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask(e.target.value)}};
 $('team').onchange=$('round').onchange=draw;$('clear').onclick=()=>{state().log=[];chat();save()};
 function valid(p){return Array.isArray(p)&&p.length===names.length&&p.every((n,i)=>n===null||Number.isFinite(n)&&Math.abs(n)<=1e11&&(n>=0||[4,20].includes(i))&&(![...Array(16).keys(),17,23,24,25,26,32,33,34,35].includes(i)||i===4||Number.isInteger(n)))&&has(p)&&times.includes(p[1])&&times.includes(p[3])&&p[0]>=1&&p[0]<=8&&p[2]<=p[0]&&Math.abs(p[4])<=100&&[0,1].includes(p[17])&&(!ok(p,24,26)||p[26]<=p[24])}
